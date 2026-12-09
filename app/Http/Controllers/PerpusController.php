@@ -1,0 +1,497 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Buku;
+use App\Models\Anggota;
+use App\Models\Petugas;
+use App\Models\Transaksi;
+use App\Models\DetailTransaksi;
+use App\Models\BukuHilang;
+use App\Models\Pengaturan;
+
+class PerpusController extends Controller
+{
+    /**
+     * Tampilkan Halaman Pure Peminjaman (Jam Pelajaran)
+     */
+    public function showPinjamCepat()
+    {
+        $siswaList = Anggota::where('role', 'siswa')->orderBy('nama_lengkap', 'asc')->get();
+        $pinjamanAktif = Transaksi::with(['anggota', 'detailTransaksi.buku'])
+            ->whereIn('status', ['dipinjam', 'terlambat'])
+            ->latest()
+            ->get();
+        return view('perpus.pinjam-cepat', compact('siswaList', 'pinjamanAktif'));
+    }
+
+    /**
+     * Simpan Peminjaman Cepat Jam Pelajaran (Pure Peminjaman: Nama, Kelas, Buku Multiple)
+     */
+    public function storePinjamCepat(Request $request)
+    {
+        $validated = $request->validate([
+            'nama_siswa' => 'required|string|max:150',
+            'kelas' => 'required|string|max:50',
+            'id_buku' => 'nullable|array|min:1',
+            'id_buku.*' => 'required|exists:buku,id_buku',
+            'single_id_buku' => 'nullable|exists:buku,id_buku', // fallback compatibility
+        ], [
+            'nama_siswa.required' => 'Nama siswa peminjam wajib diisi!',
+            'kelas.required' => 'Silakan pilih kelas Anda!',
+            'id_buku.min' => 'Pilih minimal satu buku yang ingin dipinjam!',
+        ]);
+
+        // Kumpulkan ID buku yang dipinjam
+        $bukuIds = $request->input('id_buku', []);
+        if (empty($bukuIds) && $request->filled('single_id_buku')) {
+            $bukuIds = [$request->input('single_id_buku')];
+        }
+
+        if (empty($bukuIds)) {
+            return redirect()->back()->withErrors(['id_buku' => 'Silakan pilih minimal 1 buku yang ingin dipinjam!']);
+        }
+
+        // Cek stok buku-buku yang dipilih
+        $bukuList = Buku::whereIn('id_buku', $bukuIds)->get();
+        foreach ($bukuList as $buku) {
+            if ($buku->stok_tersedia < 1) {
+                return redirect()->back()->withErrors(['id_buku' => "Maaf, stok buku '{$buku->judul_buku}' sedang habis dipinjam."]);
+            }
+        }
+
+        // Cari atau buatkan data siswa otomatis jika belum ada akun
+        $nisVirtual = 'SISWA-' . substr(md5(strtolower(trim($validated['nama_siswa'])) . $validated['kelas']), 0, 10);
+        $anggota = Anggota::where('nama_lengkap', $validated['nama_siswa'])->first();
+
+        if (!$anggota) {
+            $anggota = Anggota::create([
+                'nis_nip' => $nisVirtual,
+                'nama_lengkap' => $validated['nama_siswa'],
+                'kelas_jabatan' => $validated['kelas'],
+                'password' => bcrypt('1234567'), // Password otomatis untuk semua siswa: 1234567
+                'role' => 'siswa',
+                'status_aktif' => 'aktif'
+            ]);
+        } else {
+            // Jika siswa sudah ada, pastikan passwordnya bisa pakai 1234567 dan perbarui kelas jika ada
+            $anggota->update([
+                'kelas_jabatan' => $validated['kelas'] ?? $anggota->kelas_jabatan
+            ]);
+        }
+
+        // Ambil ID Petugas default
+        $petugasId = session('user_id') && session('user_type') === 'petugas' 
+            ? session('user_id') 
+            : (Petugas::first()->id_petugas ?? 1);
+
+        // Buat Kode Transaksi unik Jam Pelajaran
+        $kodeTrx = 'JP-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
+
+        // Catat Header Transaksi
+        $transaksi = Transaksi::create([
+            'kode_transaksi' => $kodeTrx,
+            'nis_nip' => $anggota->nis_nip,
+            'id_petugas' => $petugasId,
+            'tanggal_pinjam' => date('Y-m-d'),
+            'tanggal_jatuh_tempo' => date('Y-m-d'), // Wajib kembali hari ini sebelum pulang
+            'status' => 'dipinjam',
+        ]);
+
+        // Catat Detail Transaksi untuk setiap buku & kurangi stok
+        $judulBukuDipinjam = [];
+        foreach ($bukuList as $buku) {
+            DetailTransaksi::create([
+                'id_transaksi' => $transaksi->id_transaksi,
+                'id_buku' => $buku->id_buku,
+                'jumlah' => 1
+            ]);
+            $buku->decrement('stok_tersedia', 1);
+            $judulBukuDipinjam[] = "'{$buku->judul_buku}'";
+        }
+
+        $daftarJudul = implode(', ', $judulBukuDipinjam);
+        $totalBuku = count($bukuList);
+
+        return redirect()->back()->with(
+            'success', 
+            "Berhasil meminjam {$totalBuku} buku ({$daftarJudul}) untuk an. {$validated['nama_siswa']} ({$validated['kelas']}). Harap kembalikan buku sebelum pulang sekolah."
+        );
+    }
+    public function index()
+    {
+        // Wajib login terlebih dahulu untuk mengakses dashboard petugas
+        if (!session()->has('user_id')) {
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu untuk mengakses Dashboard Petugas.');
+        }
+
+        // Jika yang login adalah siswa, arahkan langsung ke halaman portal siswa
+        if (session('user_type') === 'siswa') {
+            return redirect()->route('siswa.dashboard');
+        }
+
+        $pengaturan = Pengaturan::first() ?? (object)[
+            'id_pengaturan' => 1,
+            'lama_pinjam_hari' => 7,
+            'denda_per_hari' => 500
+        ];
+
+        $bukuList = Buku::all();
+        $anggotaList = Anggota::all();
+        $petugasList = Petugas::all();
+        $transaksiList = Transaksi::with(['anggota', 'petugas', 'detailTransaksi.buku'])->latest()->get();
+        $kasusList = BukuHilang::with(['transaksi', 'buku'])->latest()->get();
+
+        return view('perpus.index', compact(
+            'pengaturan',
+            'bukuList',
+            'anggotaList',
+            'petugasList',
+            'transaksiList',
+            'kasusList'
+        ));
+    }
+
+    /**
+     * Halaman Khusus Portal Siswa (Terpisah Sepenuhnya dari Petugas)
+     */
+    public function siswaDashboard()
+    {
+        // Pastikan ada sesi siswa, jika belum ada set default simulasi siswa pertama
+        $nisSiswa = session('user_nis');
+        if (!$nisSiswa) {
+            $siswaFirst = Anggota::where('role', 'siswa')->first();
+            if ($siswaFirst) {
+                session([
+                    'user_id' => $siswaFirst->nis_nip,
+                    'user_name' => $siswaFirst->nama_lengkap,
+                    'user_nis' => $siswaFirst->nis_nip,
+                    'user_kelas' => $siswaFirst->kelas_jabatan,
+                    'user_role' => 'siswa',
+                    'user_type' => 'siswa',
+                    'user_avatar' => 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'
+                ]);
+                $nisSiswa = $siswaFirst->nis_nip;
+            }
+        }
+
+        $siswa = Anggota::where('nis_nip', $nisSiswa)->first();
+        $bukuList = Buku::where('stok_tersedia', '>', 0)->get(); // Buku yang tersedia dibaca
+        
+        // Riwayat peminjaman khusus siswa ini
+        $riwayatPinjam = Transaksi::with(['detailTransaksi.buku'])
+            ->where('nis_nip', $nisSiswa)
+            ->latest()
+            ->get();
+
+        return view('perpus.siswa-dashboard', compact('siswa', 'bukuList', 'riwayatPinjam'));
+    }
+
+    /**
+     * Endpoint Pencarian Buku via AJAX Live Search
+     */
+    public function searchBukuAjax(Request $request)
+    {
+        $query = $request->get('q', '');
+        $kategori = $request->get('kategori', '');
+        $status = $request->get('status', '');
+        $rak = $request->get('rak', '');
+
+        $buku = Buku::query();
+
+        if (!empty($query)) {
+            $buku->where(function ($q) use ($query) {
+                $q->where('judul_buku', 'LIKE', "%{$query}%")
+                  ->orWhere('penulis', 'LIKE', "%{$query}%")
+                  ->orWhere('isbn', 'LIKE', "%{$query}%")
+                  ->orWhere('kode_barcode', 'LIKE', "%{$query}%")
+                  ->orWhere('penerbit', 'LIKE', "%{$query}%");
+            });
+        }
+
+        if (!empty($kategori)) {
+            $buku->where('kategori', $kategori);
+        }
+
+        if (!empty($rak)) {
+            $buku->where('lokasi_rak', $rak);
+        }
+
+        if ($status === 'Tersedia') {
+            $buku->where('stok_tersedia', '>', 0);
+        } elseif ($status === 'Habis') {
+            $buku->where('stok_tersedia', '<=', 0);
+        }
+
+        $results = $buku->orderBy('judul_buku', 'asc')->get();
+
+        return response()->json([
+            'status' => 'success',
+            'count' => $results->count(),
+            'data' => $results
+        ]);
+    }
+
+    /**
+     * Simpan Buku Baru
+     */
+    public function storeBuku(Request $request)
+    {
+        $validated = $request->validate([
+            'judul_buku' => 'required|string|max:255',
+            'kode_barcode' => 'required|string|unique:buku,kode_barcode',
+            'isbn' => 'required|string|max:30',
+            'penulis' => 'required|string|max:150',
+            'penerbit' => 'required|string|max:100',
+            'tahun_terbit' => 'required|numeric',
+            'kategori' => 'required|string',
+            'lokasi_rak' => 'required|string',
+            'stok_total' => 'required|numeric|min:1',
+            'cover_img' => 'nullable|string',
+            'deskripsi' => 'nullable|string',
+            'sumber_dana' => 'nullable|string',
+            'tahun_anggaran_bos' => 'nullable|string',
+            'periode_bos' => 'nullable|string',
+        ]);
+
+        $validated['stok_tersedia'] = $validated['stok_total'];
+        Buku::create($validated);
+
+        if ($request->ajax()) {
+            return response()->json(['status' => 'success', 'message' => 'Buku baru berhasil ditambahkan!']);
+        }
+
+        return redirect()->back()->with('success', 'Buku baru berhasil ditambahkan!');
+    }
+
+    /**
+     * Simpan Petugas Baru
+     */
+    public function storePetugas(Request $request)
+    {
+        $validated = $request->validate([
+            'nama_petugas' => 'required|string|max:100',
+            'username' => 'required|string|unique:petugas,username|max:50',
+            'password' => 'required|string|min:6',
+            'role' => 'required|in:admin,petugas',
+        ]);
+
+        $validated['password'] = bcrypt($validated['password']);
+        $validated['status_aktif'] = 'Aktif';
+        Petugas::create($validated);
+
+        return redirect()->back()->with('success', 'Petugas baru berhasil ditambahkan!');
+    }
+
+    /**
+     * Update Data Siswa / Anggota oleh Petugas
+     */
+    public function updateAnggota(Request $request, $nis)
+    {
+        $anggota = Anggota::where('nis_nip', $nis)->firstOrFail();
+
+        $validated = $request->validate([
+            'nama_lengkap' => 'required|string|max:150',
+            'kelas_jabatan' => 'required|string|max:50',
+            'nomor_kontak' => 'nullable|string|max:20',
+        ], [
+            'nama_lengkap.required' => 'Nama lengkap siswa wajib diisi!',
+            'kelas_jabatan.required' => 'Kelas siswa wajib dipilih!',
+        ]);
+
+        $anggota->update($validated);
+
+        return redirect()->back()->with('success', "Data siswa {$anggota->nama_lengkap} berhasil diperbarui!");
+    }
+
+    /**
+     * Hapus Siswa / Anggota
+     */
+    public function destroyAnggota($nis)
+    {
+        $anggota = Anggota::where('nis_nip', $nis)->firstOrFail();
+        $nama = $anggota->nama_lengkap;
+        $anggota->delete();
+
+        return redirect()->back()->with('success', "Akun siswa '{$nama}' berhasil dihapus dari sistem.");
+    }
+
+    /**
+     * Update Data Petugas
+     */
+    public function updatePetugas(Request $request, $id)
+    {
+        $petugas = Petugas::findOrFail($id);
+
+        $rules = [
+            'nama_petugas' => 'required|string|max:100',
+            'username' => 'required|string|max:50|unique:petugas,username,' . $id . ',id_petugas',
+            'role' => 'required|in:admin,petugas',
+            'status_aktif' => 'required|in:Aktif,Nonaktif',
+        ];
+
+        if ($request->filled('password')) {
+            $rules['password'] = 'string|min:6';
+        }
+
+        $validated = $request->validate($rules);
+
+        if ($request->filled('password')) {
+            $validated['password'] = bcrypt($validated['password']);
+        } else {
+            unset($validated['password']);
+        }
+
+        $petugas->update($validated);
+
+        return redirect()->back()->with('success', "Data petugas {$petugas->nama_petugas} berhasil diperbarui!");
+    }
+
+    /**
+     * Hapus Petugas
+     */
+    public function destroyPetugas($id)
+    {
+        $petugas = Petugas::findOrFail($id);
+        $nama = $petugas->nama_petugas;
+        $petugas->delete();
+
+        return redirect()->back()->with('success', "Akun petugas '{$nama}' berhasil dihapus dari sistem.");
+    }
+
+    /**
+     * Simpan Siswa / Anggota Baru oleh Petugas
+     */
+    public function storeAnggota(Request $request)
+    {
+        $validated = $request->validate([
+            'nis_nip' => 'required|string|max:30|unique:anggota,nis_nip',
+            'nama_lengkap' => 'required|string|max:150',
+            'kelas_jabatan' => 'required|string|max:50',
+            'nomor_kontak' => 'nullable|string|max:20',
+        ], [
+            'nis_nip.required' => 'NIS / NISN siswa wajib diisi!',
+            'nis_nip.unique' => 'NIS / NISN ini sudah terdaftar!',
+            'nama_lengkap.required' => 'Nama lengkap siswa wajib diisi!',
+            'kelas_jabatan.required' => 'Kelas siswa wajib dipilih!',
+        ]);
+
+        // Sesuai alur: Password otomatis disamakan 1234567 untuk mempermudah login
+        $validated['password'] = bcrypt('1234567');
+        $validated['role'] = 'siswa';
+        $validated['status_aktif'] = 'aktif';
+
+        Anggota::create($validated);
+
+        return redirect()->back()->with(
+            'success',
+            "Siswa {$validated['nama_lengkap']} berhasil didaftarkan! Username: '{$validated['nama_lengkap']}' & Password: '1234567'."
+        );
+    }
+
+    /**
+     * Simpan Transaksi Sirkulasi Baru
+     */
+    public function storeTransaksi(Request $request)
+    {
+        $validated = $request->validate([
+            'kode_transaksi' => 'required|string|unique:transaksi,kode_transaksi',
+            'nis_nip' => 'required|exists:anggota,nis_nip',
+            'id_petugas' => 'required|exists:petugas,id_petugas',
+            'tanggal_pinjam' => 'required|date',
+            'tanggal_jatuh_tempo' => 'required|date',
+            'buku_items' => 'required|array|min:1',
+        ]);
+
+        $trx = Transaksi::create([
+            'kode_transaksi' => $validated['kode_transaksi'],
+            'nis_nip' => $validated['nis_nip'],
+            'id_petugas' => $validated['id_petugas'],
+            'tanggal_pinjam' => $validated['tanggal_pinjam'],
+            'tanggal_jatuh_tempo' => $validated['tanggal_jatuh_tempo'],
+            'status' => 'dipinjam',
+        ]);
+
+        foreach ($request->buku_items as $item) {
+            DetailTransaksi::create([
+                'id_transaksi' => $trx->id_transaksi,
+                'id_buku' => $item['id_buku'],
+                'jumlah' => $item['jumlah'] ?? 1,
+            ]);
+
+            $buku = Buku::find($item['id_buku']);
+            if ($buku && $buku->stok_tersedia > 0) {
+                $buku->decrement('stok_tersedia', $item['jumlah'] ?? 1);
+            }
+        }
+
+        return redirect()->back()->with('success', 'Transaksi sirkulasi berhasil disimpan!');
+    }
+
+    /**
+     * Catat Buku Hilang / Rusak
+     */
+    public function storeKasus(Request $request)
+    {
+        $validated = $request->validate([
+            'id_transaksi' => 'required|exists:transaksi,id_transaksi',
+            'id_buku' => 'required|exists:buku,id_buku',
+            'tanggal_laporan' => 'required|date',
+            'jenis_kasus' => 'required|in:Hilang,Rusak Berat',
+            'biaya_ganti' => 'required|numeric|min:0',
+            'status_penyelesaian' => 'required|in:Belum Lunas,Sudah Diganti,Selesai',
+            'catatan' => 'nullable|string',
+        ]);
+
+        BukuHilang::create($validated);
+
+        return redirect()->back()->with('success', 'Laporan kasus buku hilang/rusak berhasil dicatat!');
+    }
+
+    /**
+     * Proses Pengembalian Buku
+     */
+    public function kembalikanBuku($id)
+    {
+        $transaksi = Transaksi::with('detailTransaksi.buku')->findOrFail($id);
+
+        if ($transaksi->status !== 'dikembalikan') {
+            $transaksi->update(['status' => 'dikembalikan']);
+
+            // Kembalikan stok buku
+            foreach ($transaksi->detailTransaksi as $detail) {
+                if ($detail->buku) {
+                    $detail->buku->increment('stok_tersedia', $detail->jumlah ?? 1);
+                }
+            }
+        }
+
+        return redirect()->back()->with('success', "Buku pada transaksi {$transaksi->kode_transaksi} berhasil dikembalikan!");
+    }
+
+    /**
+     * Update Pengaturan Sistem (Kebijakan Sekolah Bebas Denda Uang)
+     */
+    public function updatePengaturan(Request $request)
+    {
+        $validated = $request->validate([
+            'lama_pinjam_hari' => 'required|numeric|min:1|max:60',
+            'max_pinjam_buku' => 'required|numeric|min:1|max:10',
+            'sanksi_keterlambatan' => 'required|string|max:150',
+            'nama_perpustakaan' => 'required|string|max:150',
+            'kepala_perpustakaan' => 'required|string|max:100',
+            'nip_kepala' => 'required|string|max:50',
+            'jam_layanan' => 'required|string|max:100',
+        ]);
+
+        $setting = Pengaturan::first();
+        if ($setting) {
+            $setting->update($validated);
+        } else {
+            Pengaturan::create($validated);
+        }
+
+        return redirect()->back()->with('success', 'Pengaturan kebijakan perpustakaan sekolah berhasil diperbarui!');
+    }
+}
