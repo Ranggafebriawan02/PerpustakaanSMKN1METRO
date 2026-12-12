@@ -8,18 +8,18 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('anggota', function (Blueprint \) {
+        Schema::table('anggota', function (Blueprint $table) {
             if (!Schema::hasColumn('anggota', 'foto')) {
-                \->string('foto')->nullable()->after('status_aktif');
+                $table->string('foto')->nullable()->after('status_aktif');
             }
         });
     }
 
     public function down(): void
     {
-        Schema::table('anggota', function (Blueprint \) {
+        Schema::table('anggota', function (Blueprint $table) {
             if (Schema::hasColumn('anggota', 'foto')) {
-                \->dropColumn('foto');
+                $table->dropColumn('foto');
             }
         });
     }
