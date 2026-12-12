@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -25,10 +25,10 @@
   </script>
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    @keyframes  { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-    . { animation:  6s ease-in-out infinite; }
-    @keyframes  { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-    . { animation:  .5s ease-out both; }
+    :is(a, button, input):focus-visible { outline: 2px solid #0369a1; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
   </style>
 </head>
 <body class="bg-white text-slate-800 antialiased">
@@ -82,109 +82,109 @@
     </aside>
 
     <!-- ================= PANEL KANAN: FORM LOGIN ================= -->
-    <main class="flex items-center justify-center p-6 sm:p-10 bg-gradient-to-b from-sky-50/60 to-white">
-      <div class="w-full max-w-md ">
+    <main class="flex items-center justify-center p-4 sm:p-10 bg-slate-50 lg:bg-white">
+      <div class="w-full max-w-md bg-white lg:bg-transparent p-5 sm:p-6 lg:p-0 rounded-2xl border border-slate-200 lg:border-0">
 
         <!-- Logo (tampil di layar kecil) -->
-        <div class="flex items-center gap-3 mb-8 lg:hidden">
-          <div class="w-11 h-11 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-lg shadow-sky-600/30">
-            <i data-lucide="library-big" class="w-6 h-6"></i>
+        <div class="flex items-center gap-3 mb-5 lg:hidden">
+          <div class="w-11 h-11 rounded-xl bg-sky-700 text-white flex items-center justify-center flex-shrink-0">
+            <i data-lucide="library-big" class="w-6 h-6" aria-hidden="true"></i>
           </div>
           <div class="leading-tight">
             <p class="font-extrabold text-slate-900">Perpustakaan Digital</p>
-            <p class="text-xs text-slate-500 font-medium">SMK Negeri 1 Metro</p>
+            <p class="text-xs text-slate-600 font-medium">SMK Negeri 1 Metro</p>
           </div>
         </div>
 
-        <h2 class="text-3xl font-extrabold tracking-tight text-slate-900">Selamat datang kembali</h2>
-        <p class="mt-1.5 text-sm text-slate-500">Silakan masuk sesuai dengan peran akun Anda.</p>
+        <h2 class="text-[22px] sm:text-3xl font-extrabold tracking-tight text-slate-900">Masuk ke Perpustakaan</h2>
+        <p class="mt-1 text-sm text-slate-600">Pilih peran akun Anda lalu masukkan kata sandi.</p>
 
         <!-- Tab Switcher Role (Petugas vs Siswa) -->
-        <div class="mt-7 flex items-center bg-slate-100 p-1.5 rounded-xl">
-          <button type="button" id="tab-btn-petugas" class="flex-1 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 bg-white text-sky-700 shadow-sm ring-1 ring-sky-100 transition-all cursor-pointer">
-            <i data-lucide="shield" class="w-4 h-4 pointer-events-none"></i>
-            <span class="pointer-events-none">Petugas / Admin</span>
+        <div class="mt-5 grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button type="button" id="tab-btn-petugas" class="min-h-[44px] rounded-lg font-bold text-sm flex items-center justify-center gap-2 bg-sky-700 text-white transition-colors cursor-pointer">
+            <i data-lucide="shield" class="w-4 h-4 pointer-events-none" aria-hidden="true"></i>
+            <span class="pointer-events-none">Petugas</span>
           </button>
-          <button type="button" id="tab-btn-siswa" class="flex-1 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 text-slate-500 hover:text-sky-700 transition-all cursor-pointer">
-            <i data-lucide="graduation-cap" class="w-4 h-4 pointer-events-none"></i>
-            <span class="pointer-events-none">Siswa / Anggota</span>
+          <button type="button" id="tab-btn-siswa" class="min-h-[44px] rounded-lg font-bold text-sm flex items-center justify-center gap-2 text-slate-700 hover:text-sky-700 transition-colors cursor-pointer">
+            <i data-lucide="graduation-cap" class="w-4 h-4 pointer-events-none" aria-hidden="true"></i>
+            <span class="pointer-events-none">Siswa</span>
           </button>
         </div>
 
         <!-- Alert Error -->
         @if($errors->has('login_error'))
-        <div class="mt-5 p-3.5 bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold rounded-xl flex items-center gap-2.5">
-          <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 flex-shrink-0"></i>
+        <div class="mt-4 p-3.5 bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold rounded-xl flex items-center gap-2.5">
+          <i data-lucide="alert-circle" class="w-4 h-4 text-rose-700 flex-shrink-0" aria-hidden="true"></i>
           <span>{{ $errors->first('login_error') }}</span>
         </div>
         @endif
 
         <!-- Alert Success (misal baru logout) -->
         @if(session('success'))
-        <div class="mt-5 p-3.5 bg-sky-50 border border-sky-200 text-sky-800 text-sm font-semibold rounded-xl flex items-center gap-2.5">
-          <i data-lucide="check-circle" class="w-4 h-4 text-sky-600 flex-shrink-0"></i>
+        <div class="mt-4 p-3.5 bg-sky-50 border border-sky-200 text-sky-900 text-sm font-semibold rounded-xl flex items-center gap-2.5">
+          <i data-lucide="check-circle" class="w-4 h-4 text-sky-700 flex-shrink-0" aria-hidden="true"></i>
           <span>{{ session('success') }}</span>
         </div>
         @endif
 
         <!-- Form Login -->
-        <form action="{{ route('login.post') }}" method="POST" class="mt-6 space-y-5">
+        <form action="{{ route('login.post') }}" method="POST" class="mt-5 space-y-4">
           @csrf
           <input type="hidden" name="login_type" id="login_type_input" value="{{ old('login_type', 'petugas') }}">
 
           <!-- Field 1: Username Petugas -->
           <div id="field-petugas" class="space-y-1.5">
-            <label for="input-username" class="block font-semibold text-sm text-slate-700">Username Petugas</label>
+            <label for="input-username" class="block font-semibold text-sm text-slate-800">Username Petugas</label>
             <div class="relative">
-              <i data-lucide="user" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input type="text" name="username" id="input-username" value="{{ old('username', app()->environment('local') ? 'adminperpus' : '') }}" placeholder="Masukkan username" class="w-full pl-11 pr-4 py-3 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/15 focus:border-sky-500 transition" />
+              <i data-lucide="user" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true"></i>
+              <input type="text" name="username" id="input-username" value="{{ old('username', app()->environment('local') ? 'adminperpus' : '') }}" placeholder="Masukkan username" class="w-full min-h-[46px] pl-10 pr-4 text-base sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-sky-700 transition-colors" />
             </div>
           </div>
 
           <!-- Field 1b: Nama siswa -->
           <div id="field-siswa" class="space-y-1.5 hidden">
-            <label for="input-siswa-user" class="block font-semibold text-sm text-slate-700">Nama Lengkap Siswa</label>
+            <label for="input-siswa-user" class="block font-semibold text-sm text-slate-800">Nama Lengkap Siswa</label>
             <div class="relative">
-              <i data-lucide="user" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input type="text" name="username_siswa" id="input-siswa-user" value="{{ old('username_siswa', app()->environment('local') ? 'Budi Santoso' : '') }}" placeholder="Ketik nama lengkap siswa" class="w-full pl-11 pr-4 py-3 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/15 focus:border-sky-500 transition" />
+              <i data-lucide="user" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true"></i>
+              <input type="text" name="username_siswa" id="input-siswa-user" value="{{ old('username_siswa', app()->environment('local') ? 'Budi Santoso' : '') }}" placeholder="Ketik nama lengkap siswa" class="w-full min-h-[46px] pl-10 pr-4 text-base sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-sky-700 transition-colors" />
             </div>
-            <p class="text-xs text-slate-400">Gunakan nama lengkap Anda sebagai username.</p>
+            <p class="text-xs text-slate-600">Gunakan nama lengkap Anda sebagai username.</p>
           </div>
 
           <!-- Field 2: Password -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-              <label for="input-password" class="block font-semibold text-sm text-slate-700" id="label-password">Password</label>
-              <button type="button" id="hint-password" class="text-xs text-sky-700 font-semibold hover:underline" onclick="togglePasswordVisibility()">Lihat password</button>
+              <label for="input-password" class="block font-semibold text-sm text-slate-800" id="label-password">Password</label>
+              <button type="button" id="hint-password" class="min-h-[44px] inline-flex items-center px-1 text-xs text-sky-700 font-semibold hover:underline" onclick="togglePasswordVisibility()">Lihat password</button>
             </div>
             <div class="relative">
-              <i data-lucide="lock" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input type="password" name="password" id="input-password" value="{{ app()->environment('local') ? 'admin123' : '' }}" placeholder="••••••••" required class="w-full pl-11 pr-12 py-3 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/15 focus:border-sky-500 transition" />
-              <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600" aria-label="Tampilkan password">
-                <i data-lucide="eye" id="eye-icon" class="w-4 h-4"></i>
+              <i data-lucide="lock" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true"></i>
+              <input type="password" name="password" id="input-password" value="{{ app()->environment('local') ? 'admin123' : '' }}" placeholder="••••••••" required class="w-full min-h-[46px] pl-10 pr-12 text-base sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-sky-700 transition-colors" />
+              <button type="button" onclick="togglePasswordVisibility()" class="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:text-slate-900" aria-label="Tampilkan password">
+                <i data-lucide="eye" id="eye-icon" class="w-4 h-4" aria-hidden="true"></i>
               </button>
             </div>
             @if(app()->environment('local'))
-            <p id="password-demo-hint" class="text-xs text-slate-400">Mode lokal. Petugas: <code class="text-sky-700 font-semibold">admin123</code> &middot; Siswa: <code class="text-sky-700 font-semibold">1234567</code></p>
+            <p id="password-demo-hint" class="text-xs text-slate-600">Mode lokal. Petugas: <code class="text-sky-700 font-semibold">admin123</code> &middot; Siswa: <code class="text-sky-700 font-semibold">1234567</code></p>
             @endif
           </div>
 
           <!-- Tombol Masuk -->
-          <button type="submit" class="w-full py-3.5 bg-sky-600 hover:bg-sky-700 active:scale-[.99] text-white font-bold text-sm rounded-xl shadow-lg shadow-sky-600/25 hover:shadow-sky-600/35 transition-all flex items-center justify-center gap-2">
-            <i data-lucide="log-in" class="w-4 h-4"></i>
+          <button type="submit" class="w-full min-h-[48px] bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm rounded-xl transition-colors flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4" aria-hidden="true"></i>
             <span id="btn-submit-text">Masuk sebagai Petugas Perpustakaan</span>
           </button>
         </form>
 
         <!-- Footer Info -->
-        <div class="mt-8 p-4 rounded-xl bg-slate-50 border border-slate-100 text-center text-xs text-slate-500">
-          <p>Belum memiliki kartu anggota atau lupa kata sandi?</p>
+        <div class="mt-6 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-600">
+          <p>Lupa kata sandi atau belum terdaftar?</p>
           <p class="text-sky-700 font-bold mt-0.5">Kunjungi Ruang Perpustakaan Lantai 1 SMKN 1 Metro</p>
         </div>
 
-        <a href="{{ route('home') }}" class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-sky-700 transition-colors">
-          <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          <span>Kembali ke Halaman Peminjaman Buku</span>
+        <a href="{{ route('home') }}" class="mt-4 min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-sky-700 transition-colors">
+          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Kembali ke Peminjaman Cepat</span>
         </a>
       </div>
     </main>
@@ -193,8 +193,8 @@
   <!-- Script Login Switcher -->
   <script>
     const IS_LOCAL = @json(app()->environment('local'));
-    const TAB_ON  = 'flex-1 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 bg-white text-sky-700 shadow-sm ring-1 ring-sky-100 transition-all cursor-pointer';
-    const TAB_OFF = 'flex-1 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 text-slate-500 hover:text-sky-700 transition-all cursor-pointer';
+    const TAB_ON  = 'min-h-[44px] rounded-lg font-bold text-sm flex items-center justify-center gap-2 bg-sky-700 text-white transition-colors cursor-pointer';
+    const TAB_OFF = 'min-h-[44px] rounded-lg font-bold text-sm flex items-center justify-center gap-2 text-slate-700 hover:text-sky-700 transition-colors cursor-pointer';
 
     function switchLoginType(type) {
       const typeInput = document.getElementById('login_type_input');

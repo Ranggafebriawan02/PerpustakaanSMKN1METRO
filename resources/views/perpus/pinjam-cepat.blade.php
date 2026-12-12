@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -27,40 +27,39 @@
     ::-webkit-scrollbar-thumb { background: #bae6fd; border-radius: 4px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { scrollbar-width: none; }
-    @keyframes  { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-    . { animation:  .5s ease-out both; }
-    . { animation:  .5s .12s ease-out both; }
-    .book-card { transition: transform .25s ease, box-shadow .25s ease; }
-    .book-card:hover { transform: translateY(-6px); box-shadow: 0 18px 30px -12px rgba(6,78,59,.35); }
+    :is(a, button, input, select):focus-visible { outline: 2px solid #0369a1; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
 
-  <!-- Dekorasi latar + Foto Sekolah -->
-  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-0">
+  <!-- Dekorasi latar + Foto Sekolah (khusus desktop) -->
+  <div class="hidden lg:block pointer-events-none fixed inset-0 overflow-hidden -z-0">
     <img src="{{ asset('images/sekolah.jpg') }}" alt="SMKN 1 Metro" class="w-full h-full object-cover object-center opacity-75" />
-    <div class="absolute inset-0 bg-gradient-to-b from-slate-900/60 via-slate-900/45 to-slate-50/90"></div>
+    <div class="absolute inset-0 bg-slate-900/60"></div>
   </div>
 
   <!-- ================= NAVBAR ================= -->
-  <header class="relative z-20 flex-shrink-0">
-    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-lg shadow-sky-600/30">
-          <i data-lucide="library-big" class="w-6 h-6"></i>
+  <header class="relative z-20 flex-shrink-0 bg-white border-b border-slate-200 lg:bg-transparent lg:border-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-14 lg:h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 lg:w-11 lg:h-11 rounded-xl bg-sky-700 text-white flex items-center justify-center flex-shrink-0">
+          <i data-lucide="library-big" class="w-5 h-5 lg:w-6 lg:h-6" aria-hidden="true"></i>
         </div>
-        <div class="leading-tight">
-          <p class="font-extrabold text-white tracking-tight drop-shadow-sm">Perpustakaan Digital</p>
-          <p class="text-xs text-sky-200 font-medium drop-shadow-sm">SMK Negeri 1 Metro</p>
+        <div class="leading-tight min-w-0">
+          <p class="font-extrabold text-slate-900 lg:text-white tracking-tight truncate">Perpustakaan Digital</p>
+          <p class="text-xs text-slate-600 lg:text-sky-200 font-medium truncate">SMK Negeri 1 Metro</p>
         </div>
       </div>
     </div>
   </header>
 
-  <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-5 sm:px-8 py-3 grid lg:grid-cols-[1.15fr_1fr] gap-8 xl:gap-12 items-center lg:overflow-hidden">
+  <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 lg:py-3 grid lg:grid-cols-[1.15fr_1fr] gap-8 xl:gap-12 items-center lg:overflow-hidden">
 
-    <!-- ================= KIRI: HERO + REKOMENDASI ================= -->
-    <section class=" min-w-0">
+    <!-- ================= KIRI: HERO (khusus desktop) ================= -->
+    <section class="hidden lg:block min-w-0">
       <span class="inline-flex items-center gap-2 text-xs font-bold text-sky-100 bg-sky-900/60  px-3 py-1 rounded-full border border-sky-400/30">
         <i data-lucide="clock" class="w-3.5 h-3.5"></i> Khusus jam pelajaran
       </span>
@@ -89,43 +88,43 @@
     </section>
 
     <!-- ================= KANAN: FORM PEMINJAMAN ================= -->
-    <section class=" min-w-0">
-      <div class="bg-white rounded-3xl shadow-xl shadow-sky-900/10 border border-slate-100 p-5 sm:p-6 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto">
+    <section class="min-w-0">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto">
 
-        <div class="flex items-center justify-between gap-3 mb-5">
+        <div class="flex items-center justify-between gap-3 mb-4">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-sky-600/30 flex-shrink-0">
-              <i data-lucide="book-open" class="w-5 h-5"></i>
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-sky-700 text-white flex items-center justify-center flex-shrink-0">
+              <i data-lucide="book-open" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <div class="min-w-0">
-              <h2 id="card-form-title" class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight truncate">Form Peminjaman Buku</h2>
-              <p id="card-form-subtitle" class="text-xs text-slate-500 truncate">Isi data untuk meminjam buku saat kegiatan belajar</p>
+              <h1 id="card-form-title" class="text-[18px] sm:text-xl font-extrabold text-slate-900 tracking-tight truncate">Form Peminjaman Buku</h1>
+              <p id="card-form-subtitle" class="text-xs text-slate-600 truncate">Pinjam buku khusus jam pelajaran</p>
             </div>
           </div>
           @if(session('user_type') === 'petugas')
-            <a href="{{ route('perpus.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 px-3 py-2 rounded-xl border border-sky-200 transition-colors flex-shrink-0">
-              <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+            <a href="{{ route('perpus.index') }}" class="min-h-[44px] inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 px-3 rounded-xl border border-sky-200 transition-colors flex-shrink-0">
+              <i data-lucide="layout-dashboard" class="w-4 h-4" aria-hidden="true"></i>
               <span>Dashboard</span>
             </a>
           @else
-            <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 px-3 py-2 rounded-xl border border-sky-200 transition-colors flex-shrink-0">
-              <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+            <a href="{{ route('login') }}" class="min-h-[44px] inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 px-3 rounded-xl border border-sky-200 transition-colors flex-shrink-0">
+              <i data-lucide="log-in" class="w-4 h-4" aria-hidden="true"></i>
               <span>Login</span>
             </a>
           @endif
         </div>
 
         <!-- Tab Switcher: Pinjam Buku / Kembalikan Buku -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-5 border border-slate-200/80">
-          <button type="button" id="tab-btn-pinjam" onclick="switchQuickTab('pinjam')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-sky-600 text-white shadow-sm">
-            <i data-lucide="book-plus" class="w-4 h-4"></i>
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-4 border border-slate-200">
+          <button type="button" id="tab-btn-pinjam" onclick="switchQuickTab('pinjam')" class="min-h-[44px] px-3 rounded-lg text-sm font-bold transition-colors flex items-center justify-center gap-1.5 bg-sky-700 text-white">
+            <i data-lucide="book-plus" class="w-4 h-4" aria-hidden="true"></i>
             <span>Pinjam Buku</span>
           </button>
-          <button type="button" id="tab-btn-kembali" onclick="switchQuickTab('kembali')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
-            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-            <span>Kembalikan Buku</span>
+          <button type="button" id="tab-btn-kembali" onclick="switchQuickTab('kembali')" class="min-h-[44px] px-3 rounded-lg text-sm font-bold transition-colors flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900">
+            <i data-lucide="rotate-ccw" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Kembalikan</span>
             @if(isset($pinjamanAktif) && $pinjamanAktif->count() > 0)
-              <span id="badge-count-aktif" class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800">{{ $pinjamanAktif->count() }}</span>
+              <span id="badge-count-aktif" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">{{ $pinjamanAktif->count() }}</span>
             @endif
           </button>
         </div>
@@ -159,33 +158,33 @@
               <span class="text-[11px] text-sky-700 font-semibold">Tersambung ke akun siswa</span>
             </div>
             <div class="relative">
-              <i data-lucide="user" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input type="text" name="nama_siswa" id="input-nama-siswa" required oninput="filterSiswaDropdown(this.value)" onfocus="filterSiswaDropdown(this.value)" placeholder="Ketik nama lengkap siswa..." value="{{ old('nama_siswa') }}" autocomplete="off" class="w-full pl-11 pr-4 py-3 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/15 focus:border-sky-500 transition" />
+              <i data-lucide="user" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true"></i>
+              <input type="text" name="nama_siswa" id="input-nama-siswa" required oninput="filterSiswaDropdown(this.value)" onfocus="filterSiswaDropdown(this.value)" placeholder="Ketik nama lengkap siswa..." value="{{ old('nama_siswa') }}" autocomplete="off" class="w-full min-h-[46px] pl-10 pr-4 text-base sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-sky-700 transition-colors" />
 
               <!-- Dropdown Autocomplete Siswa -->
-              <div id="siswa-autocomplete-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-sm z-40 max-h-52 overflow-y-auto divide-y divide-slate-100">
+              <div id="siswa-autocomplete-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl z-40 max-h-52 overflow-y-auto divide-y divide-slate-100">
                 @if(isset($siswaList))
                   @foreach($siswaList as $s)
-                    <button type="button" onclick="pilihSiswaDariDaftar('{{ addslashes($s->nama_lengkap) }}', '{{ addslashes($s->kelas_jabatan) }}')" class="siswa-opt-item w-full text-left px-4 py-2.5 hover:bg-sky-50 transition-colors flex items-center justify-between gap-2" data-nama="{{ strtolower($s->nama_lengkap) }}" data-kelas="{{ strtolower($s->kelas_jabatan) }}">
-                      <span class="font-semibold text-sm text-slate-800">{{ $s->nama_lengkap }}</span>
-                      <span class="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">{{ $s->kelas_jabatan }}</span>
+                    <button type="button" onclick="pilihSiswaDariDaftar('{{ addslashes($s->nama_lengkap) }}', '{{ addslashes($s->kelas_jabatan) }}')" class="siswa-opt-item w-full min-h-[44px] text-left px-4 py-2 hover:bg-sky-50 transition-colors flex items-center justify-between gap-2" data-nama="{{ strtolower($s->nama_lengkap) }}" data-kelas="{{ strtolower($s->kelas_jabatan) }}">
+                      <span class="font-semibold text-sm text-slate-900">{{ $s->nama_lengkap }}</span>
+                      <span class="text-xs font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">{{ $s->kelas_jabatan }}</span>
                     </button>
                   @endforeach
                 @endif
               </div>
             </div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">Jika nama belum terdaftar, akun dibuat otomatis dengan username <strong class="text-slate-600">nama siswa</strong> dan password bawaan sekolah.</p>
+            <p class="text-xs text-slate-600 leading-relaxed">Jika belum terdaftar, akun dibuat otomatis dengan username nama siswa.</p>
           </div>
 
           <!-- 2. Kelas / Jurusan -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-              <label for="select-kelas-siswa" class="block font-semibold text-sm text-slate-700">Kelas / Jurusan <span class="text-rose-500">*</span></label>
-              <span id="badge-kelas-auto" class="hidden text-[11px] text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full font-bold border border-sky-200">✓ Terisi otomatis</span>
+              <label for="select-kelas-siswa" class="block font-semibold text-sm text-slate-800">Kelas / Jurusan <span class="text-rose-600">*</span></label>
+              <span id="badge-kelas-auto" class="hidden text-xs text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full font-bold border border-sky-200">Terisi otomatis</span>
             </div>
             <div class="relative">
-              <i data-lucide="graduation-cap" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <select name="kelas" id="select-kelas-siswa" required class="w-full pl-11 pr-10 py-3 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/15 focus:border-sky-500 transition appearance-none cursor-pointer">
+              <i data-lucide="graduation-cap" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true"></i>
+              <select name="kelas" id="select-kelas-siswa" required class="w-full min-h-[46px] pl-10 pr-10 text-base sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-sky-700 transition-colors appearance-none cursor-pointer">
                 <option value="">-- Pilih Kelas Anda --</option>
                 <optgroup label="Akuntansi dan Keuangan Lembaga (AKL)">
                   <option value="X AKL 1">X AKL 1</option>
@@ -235,46 +234,37 @@
             <div id="hidden-buku-inputs"></div>
 
             <div class="relative flex items-center">
-              <i data-lucide="search" class="w-4 h-4 absolute left-4 text-slate-400 pointer-events-none"></i>
-              <input type="text" id="buku-search-input" oninput="onPureBukuSearch()" onfocus="showBukuDropdown()" placeholder="Cari judul atau penulis..." autocomplete="off" class="w-full pl-11 pr-11 py-3 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/15 focus:border-sky-500 transition" />
-              <button type="button" onclick="toggleBukuDropdown()" title="Pilih dari daftar buku" class="absolute right-2.5 p-1.5 text-slate-400 hover:text-sky-700 hover:bg-sky-50 rounded-lg transition-colors">
-                <i data-lucide="chevron-down" id="arrow-icon" class="w-4 h-4"></i>
+              <i data-lucide="search" class="w-4 h-4 absolute left-3.5 text-slate-500 pointer-events-none" aria-hidden="true"></i>
+              <input type="text" id="buku-search-input" oninput="onPureBukuSearch()" onfocus="showBukuDropdown()" placeholder="Cari judul atau penulis..." autocomplete="off" class="w-full min-h-[46px] pl-10 pr-12 text-base sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-sky-700 transition-colors" />
+              <button type="button" onclick="toggleBukuDropdown()" aria-label="Pilih dari daftar buku" title="Pilih dari daftar buku" class="absolute right-0.5 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:text-sky-700 rounded-lg transition-colors">
+                <i data-lucide="chevron-down" id="arrow-icon" class="w-4 h-4" aria-hidden="true"></i>
               </button>
             </div>
 
-            <div id="pure-search-spinner" class="hidden text-center py-2 text-sky-600 text-xs font-semibold">
-              <i data-lucide="loader-2" class="w-4 h-4 inline animate-spin mr-1"></i> Mencari koleksi buku...
+            <div id="pure-search-spinner" class="hidden text-center py-2 text-sky-700 text-xs font-semibold">
+              <i data-lucide="loader-2" class="w-4 h-4 inline animate-spin mr-1" aria-hidden="true"></i> Mencari koleksi buku...
             </div>
 
-            <div id="buku-dropdown-list" class="hidden absolute left-0 right-0 top-[4.1rem] bg-white border border-slate-200 rounded-xl shadow-sm max-h-64 overflow-y-auto z-30 divide-y divide-slate-100"></div>
+            <div id="buku-dropdown-list" class="hidden absolute left-0 right-0 top-[4.1rem] bg-white border border-slate-200 rounded-xl max-h-64 overflow-y-auto z-30 divide-y divide-slate-100"></div>
 
             <div id="selected-books-container" class="space-y-2 pt-1"></div>
 
-            <div id="empty-buku-notice" class="p-4 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-center text-xs text-slate-400">
-              Belum ada buku yang dipilih. Cari atau klik sampul buku di samping.
+            <div id="empty-buku-notice" class="p-4 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-center text-xs text-slate-600">
+              Belum ada buku dipilih. Cari judul atau tekan panah untuk memilih.
             </div>
           </div>
 
-          <!-- Aturan jam pelajaran -->
-          <!-- <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3 text-xs text-amber-900">
-            <i data-lucide="clock" class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5"></i>
-            <div>
-              <strong class="font-bold">Aturan Jam Pelajaran</strong>
-              <p class="text-amber-800 mt-0.5 leading-relaxed">Buku hanya digunakan saat jam pelajaran dan wajib dikembalikan ke perpustakaan sebelum bel pulang sekolah.</p>
-            </div>
-          </div> -->
-
-          <button type="submit" id="btn-submit-pinjam" class="w-full py-3.5 bg-sky-600 hover:bg-sky-700 active:scale-[.99] text-white font-bold text-sm rounded-xl shadow-lg shadow-sky-600/25 transition-all flex items-center justify-center gap-2">
-            <i data-lucide="check-circle" class="w-4 h-4"></i>
-            <span>Konfirmasi Pinjam Buku Sekarang</span>
+          <button type="submit" id="btn-submit-pinjam" class="w-full min-h-[48px] bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm rounded-xl transition-colors flex items-center justify-center gap-2">
+            <i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Konfirmasi Pinjam Buku</span>
           </button>
         </form>
 
         <!-- PANEL PENGEMBALIAN CEPAT -->
         <div id="panel-kembali-cepat" class="hidden space-y-4">
           <div class="relative">
-            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-            <input type="text" id="search-kembali-cepat" oninput="filterKembaliCepat(this.value)" placeholder="Cari nama siswa, kelas, atau kode..." class="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/15 focus:border-sky-500 transition" />
+            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true"></i>
+            <input type="text" id="search-kembali-cepat" aria-label="Cari peminjaman aktif" oninput="filterKembaliCepat(this.value)" placeholder="Cari nama siswa, kelas, atau kode..." class="w-full min-h-[46px] pl-10 pr-4 text-base sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-sky-700 transition-colors" />
           </div>
 
           <div class="space-y-2.5 max-h-96 overflow-y-auto pr-1" id="list-kembali-cepat">
@@ -285,30 +275,30 @@
                 $namaSiswa = $trx->anggota->nama_lengkap ?? 'Siswa';
                 $kelasSiswa = $trx->anggota->kelas_jabatan ?? '-';
               @endphp
-              <div class="kembali-item p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-sky-200 transition flex items-center justify-between gap-3" data-search="{{ strtolower($namaSiswa . ' ' . $kelasSiswa . ' ' . $trx->kode_transaksi . ' ' . ($firstBook->judul_buku ?? '')) }}">
+              <div class="kembali-item p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-sky-300 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-search="{{ strtolower($namaSiswa . ' ' . $kelasSiswa . ' ' . $trx->kode_transaksi . ' ' . ($firstBook->judul_buku ?? '')) }}">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="font-bold text-xs text-slate-900 truncate">{{ $namaSiswa }}</span>
-                    <span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">{{ $kelasSiswa }}</span>
+                    <span class="font-bold text-sm text-slate-900 truncate">{{ $namaSiswa }}</span>
+                    <span class="text-xs font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">{{ $kelasSiswa }}</span>
                   </div>
-                  <p class="text-xs text-slate-600 font-medium truncate mt-0.5">
+                  <p class="text-xs text-slate-700 font-medium truncate mt-0.5">
                     {{ $firstBook->judul_buku ?? 'Buku dipinjam' }}
                     @if($extraCount > 0)
                       <span class="text-sky-700 font-bold">(+{{ $extraCount }} buku lainnya)</span>
                     @endif
                   </p>
-                  <p class="text-[10px] text-slate-400 font-mono mt-0.5">{{ $trx->kode_transaksi }} &bull; {{ date('d/m/Y', strtotime($trx->tanggal_pinjam)) }}</p>
+                  <p class="text-xs text-slate-600 font-mono mt-0.5">{{ $trx->kode_transaksi }} &bull; {{ date('d/m/Y', strtotime($trx->tanggal_pinjam)) }}</p>
                 </div>
                 <form action="{{ route('perpus.transaksi.kembali', $trx->id_transaksi) }}" method="POST" onsubmit="return confirm('Konfirmasi pengembalian buku atas nama {{ addslashes($namaSiswa) }}?')">
                   @csrf
-                  <button type="submit" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5 flex-shrink-0">
-                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  <button type="submit" class="w-full sm:w-auto min-h-[44px] px-4 bg-sky-700 hover:bg-sky-800 text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-1.5 flex-shrink-0">
+                    <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
                     <span>Kembalikan</span>
                   </button>
                 </form>
               </div>
             @empty
-              <div class="p-8 text-center text-slate-400 text-xs italic border border-dashed border-slate-200 rounded-xl">
+              <div class="p-8 text-center text-slate-600 text-sm border border-dashed border-slate-300 rounded-xl">
                 Tidak ada buku yang sedang dipinjam saat ini.
               </div>
             @endforelse
@@ -341,17 +331,17 @@
       if (tab === 'pinjam') {
         formPinjam.classList.remove('hidden');
         panelKembali.classList.add('hidden');
-        btnPinjam.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-sky-600 text-white shadow-sm';
-        btnKembali.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+        btnPinjam.className = 'min-h-[44px] px-3 rounded-lg text-sm font-bold transition-colors flex items-center justify-center gap-1.5 bg-sky-700 text-white';
+        btnKembali.className = 'min-h-[44px] px-3 rounded-lg text-sm font-bold transition-colors flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900';
         if (titleEl) titleEl.innerText = 'Form Peminjaman Buku';
-        if (subEl) subEl.innerText = 'Isi data untuk meminjam buku saat kegiatan belajar';
+        if (subEl) subEl.innerText = 'Pinjam buku khusus jam pelajaran';
       } else {
         formPinjam.classList.add('hidden');
         panelKembali.classList.remove('hidden');
-        btnKembali.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-sky-600 text-white shadow-sm';
-        btnPinjam.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+        btnKembali.className = 'min-h-[44px] px-3 rounded-lg text-sm font-bold transition-colors flex items-center justify-center gap-1.5 bg-sky-700 text-white';
+        btnPinjam.className = 'min-h-[44px] px-3 rounded-lg text-sm font-bold transition-colors flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900';
         if (titleEl) titleEl.innerText = 'Form Pengembalian Buku';
-        if (subEl) subEl.innerText = 'Cari nama siswa lalu klik Kembalikan untuk menyelesaikan pinjaman';
+        if (subEl) subEl.innerText = 'Cari nama siswa lalu klik Kembalikan';
       }
       lucide.createIcons();
     }

@@ -170,13 +170,18 @@ class PerpusController extends Controller
                     'user_kelas' => $siswaFirst->kelas_jabatan,
                     'user_role' => 'siswa',
                     'user_type' => 'siswa',
-                    'user_avatar' => 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'
+                    'user_avatar' => $siswaFirst->foto ?: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'
                 ]);
                 $nisSiswa = $siswaFirst->nis_nip;
             }
         }
 
         $siswa = Anggota::where('nis_nip', $nisSiswa)->first();
+
+        // Sinkronkan foto profil dari database ke session
+        if ($siswa && !empty($siswa->foto)) {
+            session(['user_avatar' => $siswa->foto]);
+        }
         $bukuList = Buku::where('stok_tersedia', '>', 0)->get(); // Buku yang tersedia dibaca
         
         // Riwayat peminjaman khusus siswa ini
@@ -186,6 +191,50 @@ class PerpusController extends Controller
             ->get();
 
         return view('perpus.siswa-dashboard', compact('siswa', 'bukuList', 'riwayatPinjam'));
+    }
+
+    /**
+     * Update foto profil siswa.
+     */
+    public function updateFotoSiswa(Request $request)
+    {
+        $nisSiswa = session('user_nis');
+        $siswa = Anggota::where('nis_nip', $nisSiswa)->where('role', 'siswa')->first();
+
+        if (!$siswa) {
+            return redirect()->route('siswa.dashboard')->with('error', 'Sesi siswa tidak ditemukan. Silakan login ulang.');
+        }
+
+        $request->validate([
+            'foto' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ], [
+            'foto.required' => 'Pilih foto profil terlebih dahulu.',
+            'foto.image' => 'File harus berupa gambar.',
+            'foto.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
+            'foto.max' => 'Ukuran foto maksimal 2MB.',
+        ]);
+
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('anggota', 'foto')) {
+            return redirect()->route('siswa.dashboard')->with('error', 'Kolom foto belum ada di database. Jalankan: php artisan migrate (atau SQL: ALTER TABLE anggota ADD COLUMN foto VARCHAR(255) NULL AFTER status_aktif;).');
+        }
+
+        $path = $request->file('foto')->store('avatars', 'public');
+
+        // Hapus foto lama jika ada (dan file lokal)
+        if (!empty($siswa->foto) && str_starts_with($siswa->foto, '/storage/')) {
+            $old = str_replace('/storage/', '', $siswa->foto);
+            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($old)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($old);
+            }
+        }
+
+        $fotoUrl = '/storage/' . $path;
+        $siswa->foto = $fotoUrl;
+        $siswa->save();
+
+        session(['user_avatar' => $fotoUrl]);
+
+        return redirect()->route('siswa.dashboard')->with('success', 'Foto profil berhasil diperbarui.');
     }
 
     /**

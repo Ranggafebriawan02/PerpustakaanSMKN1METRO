@@ -1,335 +1,406 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Portal Siswa - Perpustakaan SMKN 1 Metro</title>
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Plus Jakarta Sans -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- JsBarcode -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
-
-  <script>
-    tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] } } } }
-  </script>
   <style>
-    html { font-size: 106.25%; }
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
-    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    section:not(.hidden) { animation: rise .35s ease-out both; }
+    :root { --biru:#0369a1; --biru-muda:#e0f2fe; --tinta:#0f172a; --abu:#475569; --garis:#e2e8f0; --latar:#f8fafc; --hijau:#059669; --hijau-muda:#ecfdf5; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--latar); color:var(--tinta); font-size:14px; line-height:1.45; }
+    a { color:inherit; text-decoration:none; }
+    button,input { font:inherit; color:inherit; }
+    button, a[href], input[type="checkbox"], label.saklar, label.avatar-wrap, .buku { cursor:pointer; }
+    button { border:0; background:none; }
+    :is(a, button, input, .buku):focus-visible { outline:2px solid var(--biru); outline-offset:2px; }
+    svg.ikon { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+    [hidden] { display:none !important; }
+
+    .isi { max-width:640px; margin:0 auto; padding:16px 16px calc(92px + env(safe-area-inset-bottom)); }
+    .atas { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .avatar-form { flex:none; }
+    .avatar-wrap { position:relative; display:block; width:48px; height:48px; }
+    .avatar { width:48px; height:48px; border-radius:50%; object-fit:cover; display:block; border:1px solid var(--garis); background:#e2e8f0; }
+    .avatar-badge { position:absolute; right:-2px; bottom:-2px; width:20px; height:20px; border-radius:50%; background:var(--biru); color:#fff; display:grid; place-items:center; border:2px solid #fff; }
+    .avatar-badge svg { width:10px; height:10px; }
+    .atas > div { flex:1; min-width:0; }
+    .atas small { display:block; color:var(--abu); font-size:12px; }
+    .atas h1 { font-size:18px; font-weight:800; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .keluar { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; background:#fff; border:1px solid var(--garis); color:var(--abu); flex:none; }
+    .keluar:hover { background:var(--biru-muda); color:var(--biru); border-color:var(--biru-muda); }
+    .keluar:active { opacity:.85; }
+    .pesan { background:#e8f7ee; color:#17663a; border-radius:12px; padding:12px 14px; font-size:14px; font-weight:600; margin-bottom:12px; }
+    .pesan.err { background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; }
+
+    .judul-halaman { font-size:20px; font-weight:800; letter-spacing:-.02em; margin-bottom:12px; }
+    .cari { position:sticky; top:0; z-index:5; background:var(--latar); padding:4px 0 8px; margin:0 0 6px; }
+    .cari svg { position:absolute; left:14px; top:17px; color:var(--abu); width:20px; height:20px; pointer-events:none; }
+    .cari input { width:100%; height:46px; border:1px solid var(--garis); border-radius:12px; background:#fff; padding:0 14px 0 44px; font-size:16px; }
+    .cari input:focus { border-color:var(--biru); }
+
+    .chips { display:flex; gap:8px; overflow-x:auto; margin:0 0 12px; padding:2px 0; scrollbar-width:none; }
+    .chips::-webkit-scrollbar { display:none; }
+    .chips button { flex:none; min-height:44px; padding:0 14px; border-radius:10px; background:#fff; border:1px solid var(--garis); font-size:13px; font-weight:600; color:var(--abu); }
+    .chips button:hover { border-color:var(--biru); color:var(--biru); }
+    .chips button[aria-pressed="true"] { background:var(--biru); border-color:var(--biru); color:#fff; }
+
+    .ingat { display:flex; align-items:center; gap:12px; width:100%; min-height:48px; text-align:left; background:var(--biru); color:#fff; border-radius:12px; padding:12px 14px; margin-bottom:12px; }
+    .ingat:hover { filter:brightness(.95); }
+    .ingat span { flex:1; min-width:0; }
+    .ingat b { display:block; font-size:14px; }
+    .ingat small { display:block; font-size:12px; color:#e0f2fe; }
+    .ingat.telat { background:#b91c1c; }
+    .ingat.telat small { color:#fee2e2; }
+
+    .daftar { display:flex; flex-direction:column; gap:10px; }
+    .buku { display:flex; gap:12px; padding:12px; background:#fff; border:1px solid var(--garis); border-radius:14px; min-width:0; }
+    .buku:hover { border-color:var(--biru); }
+    .buku:active { background:var(--biru-muda); }
+    .sampul { position:relative; width:60px; height:84px; border-radius:8px; overflow:hidden; flex:none; display:grid; place-items:center; background:var(--biru-muda); color:var(--biru); font-size:22px; font-weight:800; }
+    .sampul img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .buku .info { flex:1; min-width:0; display:flex; flex-direction:column; }
+    .buku h3 { font-size:14px; font-weight:700; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .satu-baris { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px; color:var(--abu); }
+    .bawah { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; padding-top:6px; font-size:12px; font-weight:700; }
+    .rak { display:flex; align-items:center; gap:4px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .rak svg { width:15px; height:15px; color:var(--biru); flex:none; }
+    .label { flex:none; font-size:12px; font-weight:700; padding:3px 10px; border-radius:8px; background:#e8f7ee; color:#17663a; }
+    .label.kuning { background:#fff4dc; color:#8a5a00; }
+    .label.merah { background:#fdeaed; color:#b4213a; }
+
+    #daftar-pinjaman { display:flex; flex-direction:column; gap:12px; }
+    .pinjaman { background:#fff; border:1px solid var(--garis); border-radius:14px; padding:14px; }
+    .pinjaman header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .kode { font-family:ui-monospace,monospace; font-size:12px; color:var(--abu); }
+    .pinjaman h3 { font-size:15px; font-weight:700; line-height:1.35; }
+    .tanggal { display:flex; justify-content:space-between; gap:12px; margin-top:12px; padding-top:12px; border-top:1px dashed var(--garis); }
+    .tanggal small { display:block; font-size:12px; color:var(--abu); }
+    .tanggal b { font-size:13px; }
+    .tanggal div:last-child { text-align:right; }
+
+    .kartu { background:#fff; border:1px solid var(--garis); border-radius:16px; overflow:hidden; text-align:center; }
+    .kartu .kepala { background:var(--biru); color:#fff; padding:18px 16px; }
+    .kartu-profil { display:flex; align-items:center; gap:14px; text-align:left; }
+    .kartu-foto { width:60px; height:60px; border-radius:12px; object-fit:cover; border:2px solid rgba(255,255,255,.4); background:#0c4a6e; flex:none; }
+    .kartu-identitas { min-width:0; }
+    .kartu .kepala small { display:block; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:#e0f2fe; margin-bottom:4px; }
+    .kartu .kepala b { display:block; font-size:18px; line-height:1.25; word-break:break-word; }
+    .kartu-kelas { display:inline-block; margin-top:4px; font-size:12px; font-weight:700; color:#e0f2fe; }
+    .kartu .barcode { padding:22px 16px 16px; }
+    #siswa-barcode-canvas { max-width:100%; height:80px; }
+    .nis { font-family:ui-monospace,monospace; font-size:16px; font-weight:700; letter-spacing:.12em; margin-top:8px; }
+    .catatan { border-top:1px dashed var(--garis); padding:14px 16px; font-size:13px; color:var(--abu); }
+    .kartu-aksi { margin-top:14px; display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
+    .btn-foto { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; border-radius:12px; background:var(--biru); color:#fff; font-size:14px; font-weight:700; border:0; }
+    .btn-foto:hover { filter:brightness(.95); }
+    .btn-foto:active { opacity:.85; }
+    .kartu-aksi-note { font-size:12px; color:var(--abu); }
+    .kosong { text-align:center; color:var(--abu); padding:32px 16px; font-size:14px; }
+
+    .alat { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:13px; color:var(--abu); }
+    .saklar { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 4px; font-weight:600; }
+    .saklar input { width:20px; height:20px; accent-color:var(--biru); }
+    .sisa { display:block; margin-top:12px; padding:8px 12px; border-radius:10px; font-size:12px; font-weight:700; background:var(--biru-muda); color:var(--biru); }
+    .sisa.merah { background:#fdeaed; color:#b4213a; }
+    dialog { border:0; padding:20px 16px calc(20px + env(safe-area-inset-bottom)); width:100%; max-width:480px; margin:auto auto 0; border-radius:20px 20px 0 0; color:var(--tinta); }
+    dialog::backdrop { background:rgba(15,23,42,.55); }
+    .rinci { display:flex; gap:14px; margin-bottom:16px; }
+    .rinci .sampul { width:88px; height:122px; }
+    .rinci h3 { font-size:17px; line-height:1.3; margin-bottom:6px; }
+    .rinci p { font-size:14px; color:var(--abu); }
+    .fakta { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
+    .fakta div { background:var(--latar); border:1px solid var(--garis); border-radius:12px; padding:12px; }
+    .fakta small { display:block; font-size:12px; color:var(--abu); }
+    .fakta b { font-size:16px; }
+    .tutup { width:100%; min-height:46px; border-radius:12px; background:var(--biru); color:#fff; font-size:14px; font-weight:700; }
+    .tutup:hover { filter:brightness(.95); }
+
+    nav { position:fixed; left:0; right:0; bottom:0; z-index:10; background:#fff; border-top:1px solid var(--garis); display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }
+    nav .menu { position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; min-height:48px; justify-content:center; border-radius:10px; font-size:12px; font-weight:700; color:var(--abu); }
+    nav .menu:hover { color:var(--biru); }
+    nav .menu[aria-current="page"] { color:var(--biru); background:var(--biru-muda); }
+    nav .angka { position:absolute; top:2px; left:calc(50% + 8px); min-width:18px; height:18px; padding:0 5px; border-radius:99px; background:#b91c1c; color:#fff; font-size:11px; display:grid; place-items:center; }
+    .merek { display:none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+    }
+
+    @media (min-width:600px) {
+      .isi { max-width:760px; padding:24px 24px calc(96px + env(safe-area-inset-bottom)); }
+      #siswa-buku-grid, #daftar-pinjaman { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+      .kartu { max-width:440px; }
+    }
+
+    @media (min-width:900px) {
+      dialog { margin:auto; border-radius:20px; padding:24px; }
+      body { padding-left:232px; }
+      nav { top:0; right:auto; width:232px; display:flex; flex-direction:column; gap:6px; padding:24px 16px; border-top:0; border-right:1px solid var(--garis); }
+      nav .menu { flex-direction:row; justify-content:flex-start; gap:12px; padding:0 14px; font-size:14px; }
+      nav .angka { position:static; margin-left:auto; }
+      .merek { display:block; font-weight:800; font-size:16px; line-height:1.3; padding:0 14px 20px; }
+      .isi { max-width:1040px; padding:32px; }
+      .chips { flex-wrap:wrap; margin:0 0 16px; padding:0; }
+      #siswa-buku-grid { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+      #daftar-pinjaman { grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); }
+      .kartu { max-width:420px; }
+    }
   </style>
 </head>
-<body class="text-slate-700 bg-slate-50 min-h-screen flex flex-col">
+<body>
+  @php
+    $nama = session('user_name', $siswa->nama_lengkap ?? 'Siswa');
+    $kelas = $siswa->kelas_jabatan ?? session('user_kelas', '-');
+    $nis = $siswa->nis_nip ?? session('user_nis');
+    $aktif = $riwayatPinjam->whereIn('status', ['dipinjam', 'terlambat']);
+    $jumlahTelat = $riwayatPinjam->where('status', 'terlambat')->count();
+    $terdekat = $aktif->sortBy('tanggal_jatuh_tempo')->first();
+  @endphp
 
-  <!-- Top Navbar Khusus Siswa -->
-  <header class="h-16 bg-white/85 backdrop-blur border-b border-slate-200/70 px-4 md:px-8 flex items-center justify-between sticky top-0 z-30">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-black shadow-lg shadow-emerald-600/25">
-        <i data-lucide="book-open" class="w-5 h-5"></i>
-      </div>
-      <div>
-        <h1 class="font-extrabold text-sm text-slate-900 leading-tight">PERPUSTAKAAN SMKN 1 METRO</h1>
-        <p class="text-[11px] text-emerald-600 font-extrabold tracking-wider uppercase">Portal Siswa / Pemustaka</p>
-      </div>
-    </div>
+  <nav aria-label="Navigasi utama">
+    <p class="merek">Perpustakaan<br>SMKN 1 Metro</p>
+    <button type="button" class="menu" data-menu="katalog" aria-current="page" onclick="switchSiswaTab('katalog')">
+      <svg class="ikon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2V5zM4 20a2 2 0 0 0 2 1h13"/></svg>Buku
+    </button>
+    <button type="button" class="menu" data-menu="pinjaman" onclick="switchSiswaTab('pinjaman')">
+      <svg class="ikon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Pinjaman
+      @if($aktif->count() > 0)<span class="angka">{{ $aktif->count() }}</span>@endif
+    </button>
+    <a class="menu" href="{{ route('pinjam.cepat') }}">
+      <svg class="ikon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Pinjam
+    </a>
+    <button type="button" class="menu" data-menu="kartu" onclick="switchSiswaTab('kartu')">
+      <svg class="ikon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6v12M7 6v12M10 6v12M14 6v12M18 6v12M21 6v12"/></svg>Kartu
+    </button>
+  </nav>
 
-    <!-- Right Profile & Quick Actions -->
-    <div class="flex items-center gap-3 sm:gap-4">
-      <!-- Tombol Pinjam Cepat Jam Pelajaran -->
-      <a href="{{ route('pinjam.cepat') }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-600/20 flex items-center gap-1.5 transition">
-        <i data-lucide="book-open-check" class="w-4 h-4"></i>
-        <span class="hidden sm:inline">Pinjam Jam Pelajaran</span>
-        <span class="sm:hidden">Pinjam</span>
-      </a>
-
-      <!-- User Info & Logout -->
-      <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
-        <img src="{{ session('user_avatar', 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100') }}" class="w-9 h-9 rounded-full object-cover ring-2 ring-emerald-500/30 shadow-sm" alt="Avatar">
-        <div class="text-left text-xs leading-tight hidden sm:block">
-          <p class="font-bold text-slate-800">{{ session('user_name', 'Siswa SMKN 1 Metro') }}</p>
-          <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.2 rounded-full border border-emerald-200 uppercase">Siswa Aktif</span>
-        </div>
-        <form action="{{ route('logout') }}" method="POST" class="ml-1">
-          @csrf
-          <button type="submit" title="Keluar / Logout" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
-          </button>
-        </form>
-      </div>
-    </div>
-  </header>
-
-  <!-- Flash Message -->
-  @if(session('success'))
-  <div class="max-w-6xl mx-auto w-full p-4 pb-0">
-    <div class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-2xl flex items-center gap-2 shadow-sm">
-      <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 flex-shrink-0"></i>
-      <span>{{ session('success') }}</span>
-    </div>
-  </div>
-  @endif
-
-  <!-- Main Content Container -->
-  <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 space-y-6">
-
-    <!-- Hero Card Sambutan & Kartu Anggota Digital Siswa -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      
-      <!-- Greeting & Profil Singkat Siswa -->
-      <div class="lg:col-span-2 bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-emerald-900/15 relative overflow-hidden flex flex-col justify-between">
-        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-amber-300/15 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -left-16 -top-16 w-56 h-56 bg-emerald-400/15 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div class="space-y-3 relative z-10">
-          <span class="px-3 py-1 bg-amber-400 text-emerald-950 rounded-full text-xs font-black uppercase tracking-wider shadow">
-            Selamat Datang di Perpustakaan
+  <main class="isi">
+    <header class="atas">
+      <form action="{{ route('siswa.foto.update') }}" method="POST" enctype="multipart/form-data" id="form-foto-siswa" class="avatar-form">
+        @csrf
+        <label for="foto-siswa-input" class="avatar-wrap" title="Ubah foto profil">
+          <img class="avatar" width="48" height="48" src="{{ ($siswa && !empty($siswa->foto)) ? $siswa->foto : session('user_avatar', 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100') }}" alt="Foto profil {{ $nama }}">
+          <span class="avatar-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           </span>
-          <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
-            Halo, {{ session('user_name', $siswa->nama_lengkap ?? 'Siswa') }}! 👋
-          </h2>
-          <p class="text-xs text-emerald-100 max-w-lg leading-relaxed">
-            Gunakan portal ini untuk mencari buku pelajaran/novel, mengecek lokasi rak, serta memantau buku yang sedang kamu pinjam.
-          </p>
-        </div>
+        </label>
+        <input type="file" id="foto-siswa-input" name="foto" accept="image/png,image/jpeg,image/webp" hidden onchange="if(this.files.length){document.getElementById('form-foto-siswa').submit();}">
+      </form>
+      <div>
+        <small>{{ $kelas }}</small>
+        <h1>{{ $nama }}</h1>
+      </div>
+      <form action="{{ route('logout') }}" method="POST">
+        @csrf
+        <button type="submit" class="keluar" aria-label="Keluar" title="Keluar">
+          <svg class="ikon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/></svg>
+        </button>
+      </form>
+    </header>
 
-        <div class="grid grid-cols-3 gap-3 pt-6 border-t border-white/20 mt-6 relative z-10 text-xs">
-          <div class="bg-white/10 p-3 rounded-2xl backdrop-blur-sm">
-            <span class="text-[11px] text-emerald-200 block font-medium">Kelas / Jurusan</span>
-            <strong class="font-extrabold text-sm text-white">{{ $siswa->kelas_jabatan ?? session('user_kelas', 'X AKL 1') }}</strong>
-          </div>
-          <div class="bg-white/10 p-3 rounded-2xl backdrop-blur-sm">
-            <span class="text-[11px] text-emerald-200 block font-medium">NISN / Identitas</span>
-            <strong class="font-extrabold text-sm text-amber-300 font-mono">{{ $siswa->nis_nip ?? session('user_nis', '-') }}</strong>
-          </div>
-          <div class="bg-white/10 p-3 rounded-2xl backdrop-blur-sm">
-            <span class="text-[11px] text-emerald-200 block font-medium">Buku Dipinjam</span>
-            <strong class="font-extrabold text-sm text-emerald-300">{{ $riwayatPinjam->where('status', 'dipinjam')->count() }} Buku</strong>
-          </div>
-        </div>
+    @if(session('success'))
+      <p class="pesan" id="pesan">{{ session('success') }}</p>
+    @endif
+    @if(session('error'))
+      <p class="pesan err">{{ session('error') }}</p>
+    @endif
+    @error('foto')
+      <p class="pesan err">{{ $message }}</p>
+    @enderror
+
+    <!-- KATALOG -->
+    <section id="siswa-tab-katalog">
+      @if($terdekat)
+        <button type="button" class="ingat {{ $jumlahTelat > 0 ? 'telat' : '' }}" onclick="switchSiswaTab('pinjaman')">
+          <span>
+            <b>{{ $jumlahTelat > 0 ? $jumlahTelat.' pinjaman terlambat' : $aktif->count().' pinjaman aktif' }}</b>
+            <small>Jatuh tempo terdekat {{ date('d/m/Y', strtotime($terdekat->tanggal_jatuh_tempo)) }}</small>
+          </span>
+          <svg class="ikon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      @endif
+
+      <div class="cari">
+        <svg class="ikon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" id="siswa-search-buku" aria-label="Cari judul atau penulis" oninput="filterKatalogSiswa()" placeholder="Cari judul atau penulis">
       </div>
 
-      <!-- Kartu Barcode Siswa Digital Resmi -->
-      <div class="bg-white rounded-3xl p-6 border border-slate-200/70 shadow-md flex flex-col items-center justify-between space-y-4">
-        <div class="w-full flex items-center justify-between border-b border-slate-100 pb-3">
-          <div class="flex items-center gap-2">
-            <i data-lucide="id-card" class="w-4 h-4 text-emerald-600"></i>
-            <span class="font-extrabold text-xs text-slate-800">Kartu Anggota Digital</span>
-          </div>
-          <span class="text-[11px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">AKTIF</span>
-        </div>
-
-        <!-- Render Barcode -->
-        <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-2xl w-full flex flex-col items-center justify-center">
-          <svg id="siswa-barcode-canvas" class="max-w-full h-14"></svg>
-          <span class="text-xs font-mono font-bold text-slate-800 tracking-wider mt-1">{{ $siswa->nis_nip ?? session('user_nis', '2201012345') }}</span>
-        </div>
-
-        <p class="text-[11px] text-slate-400 text-center leading-tight">
-          Tunjukkan barcode ini kepada petugas perpustakaan saat meminjam buku di meja sirkulasi.
-        </p>
-      </div>
-
-    </div>
-
-    <!-- Tabs Navigasi Kebutuhan Siswa -->
-    <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
-      <button onclick="switchSiswaTab('katalog')" id="tab-btn-katalog" class="px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-emerald-600 text-white shadow-lg shadow-emerald-600/20">
-        <i data-lucide="book" class="w-4 h-4"></i>
-        <span>Koleksi Buku & Rak</span>
-      </button>
-      <button onclick="switchSiswaTab('pinjaman')" id="tab-btn-pinjaman" class="px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-slate-600 hover:text-emerald-700 hover:bg-white">
-        <i data-lucide="clock" class="w-4 h-4"></i>
-        <span>Buku yang Sedang Dipinjam</span>
-        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px] flex items-center justify-center">
-          {{ $riwayatPinjam->where('status', 'dipinjam')->count() }}
-        </span>
-      </button>
-    </div>
-
-    <!-- TAB 1: PENCARIAN BUKU & LOKASI RAK -->
-    <section id="siswa-tab-katalog" class="space-y-4">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-sm flex flex-col sm:flex-row gap-3 items-center justify-between">
-        <div class="relative w-full sm:w-96">
-          <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-3 text-slate-400"></i>
-          <input type="text" id="siswa-search-buku" oninput="filterKatalogSiswa()" placeholder="Cari judul buku, penulis, jurusan..." class="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 font-medium" />
-        </div>
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <select id="siswa-filter-kategori" onchange="filterKatalogSiswa()" class="text-xs border border-slate-200 rounded-xl px-3 py-2.5 bg-white font-medium focus:outline-none">
-            <option value="">Semua Jurusan & Kategori</option>
-            <option value="Akuntansi & Keuangan (AKL)">Akuntansi (AKL)</option>
-            <option value="Bisnis Daring & Pemasaran (BDP)">Pemasaran (BDP)</option>
-            <option value="Tata Kelola Perkantoran (OTKP)">Perkantoran (OTKP)</option>
-            <option value="Perhotelan">Perhotelan (HTL)</option>
-            <option value="Tata Boga">Tata Boga (TBG)</option>
-            <option value="Usaha Perjalanan Wisata (UPW)">Pariwisata (UPW)</option>
-            <option value="Novel & Sastra">Novel & Sastra</option>
-            <option value="Umum & Self Improvement">Pengembangan Diri</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Grid Kartu Buku untuk Siswa -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5" id="siswa-buku-grid">
-        @foreach($bukuList as $b)
-        <div class="siswa-buku-card group bg-white rounded-2xl border border-slate-200/70 overflow-hidden hover:shadow-xl hover:shadow-emerald-900/10 hover:-translate-y-1 transition duration-300 flex flex-col" data-judul="{{ strtolower($b->judul_buku) }}" data-penulis="{{ strtolower($b->penulis) }}" data-kategori="{{ $b->kategori }}">
-          <div class="relative aspect-[3/4] bg-slate-100 overflow-hidden">
-            <img src="{{ $b->cover_img ?? 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400' }}" alt="{{ $b->judul_buku }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-            <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent"></div>
-            <span class="absolute top-2.5 left-2.5 max-w-[80%] truncate px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/90 text-emerald-800 backdrop-blur">{{ $b->kategori }}</span>
-            @if($b->stok_tersedia > 0)
-              <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500 text-white">Stok {{ $b->stok_tersedia }}</span>
-            @else
-              <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500 text-white">Habis</span>
-            @endif
-          </div>
-          <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
-            <div>
-              <h4 class="font-bold text-sm text-slate-900 line-clamp-2 leading-snug">{{ $b->judul_buku }}</h4>
-              <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">{{ $b->penulis }}</p>
-            </div>
-            <span class="inline-flex items-center gap-1 w-fit font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200 text-[11px]">
-              <i data-lucide="map-pin" class="w-3 h-3"></i> Rak {{ $b->lokasi_rak }}
-            </span>
-          </div>
-        </div>
+      <div class="chips">
+        @foreach(['' => 'Semua', 'Akuntansi & Keuangan (AKL)' => 'AKL', 'Bisnis Daring & Pemasaran (BDP)' => 'BDP', 'Tata Kelola Perkantoran (OTKP)' => 'OTKP', 'Perhotelan' => 'Perhotelan', 'Tata Boga' => 'Tata Boga', 'Usaha Perjalanan Wisata (UPW)' => 'UPW', 'Novel & Sastra' => 'Novel', 'Umum & Self Improvement' => 'Pengembangan Diri'] as $nilai => $teks)
+          <button type="button" data-kategori="{{ $nilai }}" aria-pressed="{{ $nilai === '' ? 'true' : 'false' }}" onclick="pilihKategori(this)">{{ $teks }}</button>
         @endforeach
       </div>
+
+      <div class="alat">
+        <span id="jumlah-buku">{{ $bukuList->count() }} buku</span>
+        <label class="saklar"><input type="checkbox" id="hanya-tersedia" onchange="filterKatalogSiswa()"> Tersedia saja</label>
+      </div>
+
+      <div class="daftar" id="siswa-buku-grid">
+        @foreach($bukuList as $b)
+          <article class="buku siswa-buku-card" role="button" tabindex="0" onclick="bukaBuku(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();bukaBuku(this);}" data-stok="{{ $b->stok_tersedia }}" data-rak="{{ $b->lokasi_rak }}" data-judul="{{ strtolower($b->judul_buku) }}" data-penulis="{{ strtolower($b->penulis) }}" data-kategori="{{ $b->kategori }}">
+            <div class="sampul">
+              {{ strtoupper(substr($b->judul_buku, 0, 1)) }}
+              @if($b->cover_img)<img src="{{ $b->cover_img }}" width="60" height="84" alt="" loading="lazy" onerror="this.remove()">@endif
+            </div>
+            <div class="info">
+              <h3>{{ $b->judul_buku }}</h3>
+              <p class="satu-baris">{{ $b->penulis }}</p>
+              <p class="satu-baris">{{ $b->kategori }}</p>
+              <div class="bawah">
+                <span class="rak">
+                  <svg class="ikon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  Rak {{ $b->lokasi_rak }}
+                </span>
+                <span class="label {{ $b->stok_tersedia > 0 ? '' : 'merah' }}">{{ $b->stok_tersedia > 0 ? 'Stok '.$b->stok_tersedia : 'Habis' }}</span>
+              </div>
+            </div>
+          </article>
+        @endforeach
+      </div>
+      <p class="kosong" id="siswa-buku-kosong" hidden>Buku tidak ditemukan.</p>
     </section>
 
-    <!-- TAB 2: RIWAYAT PEMINJAMAN SISWA INI -->
-    <section id="siswa-tab-pinjaman" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
-        <div class="p-4 bg-slate-50 border-b border-slate-100">
-          <h3 class="font-extrabold text-xs text-slate-800 flex items-center gap-2">
-            <i data-lucide="book-marked" class="w-4 h-4 text-emerald-600"></i>
-            <span>Daftar Buku Pinjaman Saya</span>
-          </h3>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead>
-              <tr class="bg-slate-50 text-slate-500 font-semibold uppercase text-[11px] tracking-wider border-b border-slate-200">
-                <th class="py-3 px-4">Kode Pinjam</th>
-                <th class="py-3 px-4">Buku yang Dipinjam</th>
-                <th class="py-3 px-3">Tanggal Pinjam</th>
-                <th class="py-3 px-3">Batas Jatuh Tempo</th>
-                <th class="py-3 px-3 text-center">Status</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700">
-              @forelse($riwayatPinjam as $trx)
-              @php
-                $detail = $trx->detailTransaksi->first();
-                $buku = $detail->buku ?? null;
-              @endphp
-              <tr class="hover:bg-slate-50">
-                <td class="py-3 px-4 font-mono font-bold text-emerald-700">{{ $trx->kode_transaksi }}</td>
-                <td class="py-3 px-4">
-                  @if($buku)
-                    <strong class="font-bold text-slate-900 block">{{ $buku->judul_buku }}</strong>
-                    <span class="text-[11px] text-slate-400">Rak: {{ $buku->lokasi_rak }} • {{ $buku->kategori }}</span>
-                  @else
-                    <span class="italic text-slate-400">Buku dipinjam</span>
-                  @endif
-                </td>
-                <td class="py-3 px-3 font-medium">{{ date('d/m/Y', strtotime($trx->tanggal_pinjam)) }}</td>
-                <td class="py-3 px-3 font-bold {{ $trx->status === 'terlambat' ? 'text-rose-600' : 'text-slate-800' }}">
-                  {{ date('d/m/Y', strtotime($trx->tanggal_jatuh_tempo)) }}
-                </td>
-                <td class="py-3 px-3 text-center">
-                  @if($trx->status === 'dipinjam')
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 ring-1 ring-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Sedang Dipinjam</span>
-                  @elseif($trx->status === 'dikembalikan')
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Sudah Kembali</span>
-                  @else
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 ring-1 ring-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Terlambat</span>
-                  @endif
-                </td>
-              </tr>
-              @empty
-              <tr>
-                <td colspan="5" class="py-8 text-center text-slate-400 italic">
-                  Kamu belum meminjam buku apapun saat ini.
-                </td>
-              </tr>
-              @endforelse
-            </tbody>
-          </table>
-        </div>
+    <!-- PINJAMAN -->
+    <section id="siswa-tab-pinjaman" hidden>
+      <h2 class="judul-halaman">Pinjaman saya</h2>
+      <div id="daftar-pinjaman">
+        @forelse($riwayatPinjam as $trx)
+          @php
+            $detail = $trx->detailTransaksi->first();
+            $buku = $detail->buku ?? null;
+            $hari = (int) round((strtotime(date('Y-m-d', strtotime($trx->tanggal_jatuh_tempo))) - strtotime(date('Y-m-d'))) / 86400);
+          @endphp
+          <article class="pinjaman">
+            <header>
+              <span class="kode">{{ $trx->kode_transaksi }}</span>
+              @if($trx->status === 'dipinjam')
+                <span class="label kuning">Dipinjam</span>
+              @elseif($trx->status === 'dikembalikan')
+                <span class="label">Kembali</span>
+              @else
+                <span class="label merah">Terlambat</span>
+              @endif
+            </header>
+            <h3>{{ $buku->judul_buku ?? 'Buku dipinjam' }}</h3>
+            @if($buku)<p class="satu-baris">Rak {{ $buku->lokasi_rak }} &bull; {{ $buku->kategori }}</p>@endif
+            <div class="tanggal">
+              <div><small>Pinjam</small><b>{{ date('d/m/Y', strtotime($trx->tanggal_pinjam)) }}</b></div>
+              <div><small>Jatuh tempo</small><b>{{ date('d/m/Y', strtotime($trx->tanggal_jatuh_tempo)) }}</b></div>
+            </div>
+            @if($trx->status !== 'dikembalikan')
+              <span class="sisa {{ $hari < 0 || $trx->status === 'terlambat' ? 'merah' : '' }}">{{ $hari > 1 ? $hari.' hari lagi' : ($hari === 1 ? 'Kembalikan besok' : ($hari === 0 ? 'Kembalikan hari ini' : 'Lewat '.abs($hari).' hari')) }}</span>
+            @endif
+          </article>
+        @empty
+          <p class="kosong">Kamu belum meminjam buku.</p>
+        @endforelse
       </div>
     </section>
 
+    <!-- KARTU ANGGOTA -->
+    <section id="siswa-tab-kartu" hidden>
+      <h2 class="judul-halaman">Kartu anggota</h2>
+      <div class="kartu">
+        <div class="kepala">
+          <div class="kartu-profil">
+            <img class="kartu-foto" width="60" height="60" src="{{ ($siswa && !empty($siswa->foto)) ? $siswa->foto : session('user_avatar', 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100') }}" alt="Foto profil {{ $nama }}">
+            <div class="kartu-identitas">
+              <small>Perpustakaan SMKN 1 Metro</small>
+              <b>{{ $nama }}</b>
+              <span class="kartu-kelas">{{ $kelas }}</span>
+            </div>
+          </div>
+        </div>
+        @if($nis)
+          <div class="barcode">
+            <svg id="siswa-barcode-canvas"></svg>
+            <p class="nis">{{ $nis }}</p>
+          </div>
+          <p class="catatan">Tunjukkan barcode ini ke petugas saat meminjam buku.</p>
+        @else
+          <p class="kosong">NIS belum terdaftar. Hubungi petugas perpustakaan.</p>
+        @endif
+      </div>
+      <div class="kartu-aksi">
+        <button type="button" class="btn-foto" onclick="document.getElementById('foto-siswa-input').click()">
+          <svg class="ikon" aria-hidden="true" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Ganti Foto Profil
+        </button>
+        <p class="kartu-aksi-note">Format JPG/PNG/WEBP, maks. 2MB.</p>
+      </div>
+    </section>
   </main>
 
-  <footer class="py-4 text-center text-xs text-slate-400 border-t border-slate-200 mt-8">
-    © {{ date('Y') }} Sistem Perpustakaan Digital SMKN 1 Metro.
-  </footer>
+  <dialog id="rincian-buku" onclick="if(event.target===this)this.close()">
+    <div class="rinci">
+      <div class="sampul" id="rinci-sampul"></div>
+      <div>
+        <h3 id="rinci-judul"></h3>
+        <p id="rinci-penulis"></p>
+        <p id="rinci-kategori"></p>
+      </div>
+    </div>
+    <div class="fakta">
+      <div><small>Lokasi rak</small><b id="rinci-rak"></b></div>
+      <div><small>Stok tersedia</small><b id="rinci-stok"></b></div>
+    </div>
+    <button type="button" class="tutup" onclick="this.closest('dialog').close()">Tutup</button>
+  </dialog>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      // Generate barcode siswa
-      const nis = "{{ $siswa->nis_nip ?? session('user_nis', '2201012345') }}";
-      try {
-        JsBarcode("#siswa-barcode-canvas", nis, {
-          format: "CODE128",
-          width: 2,
-          height: 40,
-          displayValue: false
-        });
-      } catch (e) {}
-    });
+    function bukaBuku(kartu) {
+      const isi = (id, teks) => document.getElementById(id).textContent = teks;
+      document.getElementById('rinci-sampul').innerHTML = kartu.querySelector('.sampul').innerHTML;
+      isi('rinci-judul', kartu.querySelector('h3').textContent);
+      isi('rinci-penulis', kartu.querySelectorAll('.satu-baris')[0].textContent);
+      isi('rinci-kategori', kartu.dataset.kategori);
+      isi('rinci-rak', kartu.dataset.rak);
+      isi('rinci-stok', Number(kartu.dataset.stok) > 0 ? kartu.dataset.stok : 'Habis');
+      document.getElementById('rincian-buku').showModal();
+    }
+
+    let kategoriAktif = '';
 
     function switchSiswaTab(tab) {
-      const tabKatalog = document.getElementById('siswa-tab-katalog');
-      const tabPinjaman = document.getElementById('siswa-tab-pinjaman');
-      const btnKatalog = document.getElementById('tab-btn-katalog');
-      const btnPinjaman = document.getElementById('tab-btn-pinjaman');
+      ['katalog', 'pinjaman', 'kartu'].forEach(nama => {
+        document.getElementById('siswa-tab-' + nama).hidden = nama !== tab;
+      });
+      document.querySelectorAll('[data-menu]').forEach(menu => {
+        if (menu.dataset.menu === tab) menu.setAttribute('aria-current', 'page');
+        else menu.removeAttribute('aria-current');
+      });
+      window.scrollTo(0, 0);
+    }
 
-      if (tab === 'katalog') {
-        tabKatalog.classList.remove('hidden');
-        tabPinjaman.classList.add('hidden');
-        btnKatalog.className = 'px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-emerald-600 text-white shadow-lg shadow-emerald-600/20';
-        btnPinjaman.className = 'px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-slate-600 hover:text-emerald-700 hover:bg-white';
-      } else {
-        tabPinjaman.classList.remove('hidden');
-        tabKatalog.classList.add('hidden');
-        btnPinjaman.className = 'px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-emerald-600 text-white shadow-lg shadow-emerald-600/20';
-        btnKatalog.className = 'px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-slate-600 hover:text-emerald-700 hover:bg-white';
-      }
-      lucide.createIcons();
+    function pilihKategori(tombol) {
+      kategoriAktif = tombol.dataset.kategori;
+      document.querySelectorAll('.chips button').forEach(b => b.setAttribute('aria-pressed', b === tombol));
+      filterKatalogSiswa();
     }
 
     function filterKatalogSiswa() {
-      const q = (document.getElementById('siswa-search-buku').value || '').toLowerCase();
-      const kat = document.getElementById('siswa-filter-kategori').value;
-      const cards = document.querySelectorAll('.siswa-buku-card');
-
-      cards.forEach(card => {
-        const judul = card.getAttribute('data-judul');
-        const penulis = card.getAttribute('data-penulis');
-        const kategori = card.getAttribute('data-kategori');
-
-        const matchQ = judul.includes(q) || penulis.includes(q);
-        const matchKat = !kat || kategori === kat;
-
-        if (matchQ && matchKat) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
-        }
+      const q = document.getElementById('siswa-search-buku').value.toLowerCase();
+      const hanyaTersedia = document.getElementById('hanya-tersedia').checked;
+      let tampil = 0;
+      document.querySelectorAll('.siswa-buku-card').forEach(card => {
+        const cocok = (card.dataset.judul.includes(q) || card.dataset.penulis.includes(q))
+          && (!kategoriAktif || card.dataset.kategori === kategoriAktif)
+          && (!hanyaTersedia || Number(card.dataset.stok) > 0);
+        card.hidden = !cocok;
+        if (cocok) tampil++;
       });
+      document.getElementById('jumlah-buku').textContent = tampil + ' buku';
+      document.getElementById('siswa-buku-kosong').hidden = tampil > 0;
+      document.getElementById('siswa-buku-grid').hidden = tampil === 0;
+    }
+
+    const nis = @json($siswa->nis_nip ?? session('user_nis'));
+    if (nis && window.JsBarcode) {
+      JsBarcode('#siswa-barcode-canvas', String(nis), { format: 'CODE128', width: 2, height: 80, margin: 0, displayValue: false });
     }
   </script>
 </body>

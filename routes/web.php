@@ -17,6 +17,7 @@ Route::get('/dashboard', [PerpusController::class, 'index'])->name('perpus.index
 
 // Halaman Khusus Portal Siswa
 Route::get('/siswa', [PerpusController::class, 'siswaDashboard'])->name('siswa.dashboard');
+Route::post('/siswa/foto', [PerpusController::class, 'updateFotoSiswa'])->name('siswa.foto.update');
 
 // Halaman Pure Peminjaman Khusus Jam Pelajaran
 Route::get('/pinjam-cepat', [PerpusController::class, 'showPinjamCepat'])->name('pinjam.cepat');
