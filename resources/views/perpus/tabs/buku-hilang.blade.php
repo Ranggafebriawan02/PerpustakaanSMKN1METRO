@@ -69,7 +69,15 @@
                 </td>
 
                 <td class="col-start-2 row-start-1 justify-self-end lg:py-4 lg:pl-3 lg:pr-5 lg:text-center">
-                  <span class="inline-flex items-center h-6 px-2.5 whitespace-nowrap rounded-full text-[11px] font-bold {{ $gayaStatus }}">{{ $k->status_penyelesaian }}</span>
+                  <form action="{{ route('perpus.kasus.status', $k->id_hilang) }}" method="POST" class="inline-block">
+                    @csrf
+                    @method('PATCH')
+                    <select name="status_penyelesaian" aria-label="Ubah status kasus" onchange="this.form.submit()" class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 cursor-pointer {{ $gayaStatus }}">
+                      @foreach(['Belum Lunas', 'Sudah Diganti', 'Selesai'] as $st)
+                        <option value="{{ $st }}" {{ $k->status_penyelesaian === $st ? 'selected' : '' }}>{{ $st }}</option>
+                      @endforeach
+                    </select>
+                  </form>
                 </td>
               </tr>
               @empty

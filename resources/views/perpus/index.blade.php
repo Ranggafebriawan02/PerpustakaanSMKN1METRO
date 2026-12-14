@@ -46,6 +46,11 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
     :is(a, button, input, select, textarea):focus-visible { outline: 2px solid #0369a1; outline-offset: 2px; }
+    @media print {
+      #desktop-sidebar, header, nav, .no-print { display: none !important; }
+      body { background: #fff !important; height: auto !important; overflow: visible !important; }
+      #tab-container { overflow: visible !important; padding: 0 !important; }
+    }
     @media (max-width: 767px) {
       html { font-size: 100%; }
       .mobile-nav-spacer { height: calc(4.5rem + env(safe-area-inset-bottom)); }

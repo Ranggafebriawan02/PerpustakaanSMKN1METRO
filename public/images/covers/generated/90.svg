@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="560" viewBox="0 0 400 560" role="img" aria-label="Sampul 26.3325">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="hsl(217, 54%, 33%)"/>
+      <stop offset="100%" stop-color="hsl(231, 62%, 16%)"/>
+    </linearGradient>
+    <linearGradient id="spine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="hsl(231, 62%, 16%)"/>
+      <stop offset="100%" stop-color="hsl(217, 54%, 33%)"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="400" height="560" fill="url(#bg)"/>
+  <rect x="0" y="0" width="13" height="560" fill="url(#spine)"/>
+  <rect x="13" y="0" width="2" height="560" fill="hsl(235, 82%, 66%)" opacity="0.55"/>
+
+  <circle cx="182" cy="470" r="244" fill="hsl(235, 82%, 66%)" opacity="0.07"/>
+  <circle cx="352" cy="132" r="182" fill="hsl(235, 82%, 66%)" opacity="0.10"/>
+  <g transform="rotate(152 330 420)" opacity="0.10">
+    <rect x="268" y="360" width="130" height="130" fill="none" stroke="hsl(235, 82%, 66%)" stroke-width="2"/>
+  </g>
+
+  <text x="392" y="82" text-anchor="end" font-family="'Segoe UI', Arial, sans-serif" font-size="200" font-weight="800" fill="#ffffff" opacity="0.06">E</text>
+
+  <text x="30" y="52" font-family="'Segoe UI', Arial, sans-serif" font-size="9" letter-spacing="2.4" fill="#ffffff" opacity="0.72">PERPUSTAKAAN</text>
+  <text x="30" y="68" font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="0.6" fill="#ffffff" opacity="0.92">SMKN 1 METRO</text>
+  <text x="370" y="52" text-anchor="end" font-family="'Segoe UI', Arial, sans-serif" font-size="9" letter-spacing="1.2" fill="#ffffff" opacity="0.6">26.3325</text>
+
+  <rect x="30" y="98" width="199" height="24" rx="12" fill="#ffffff" opacity="0.16"/>
+  <rect x="30" y="98" width="199" height="24" rx="12" fill="none" stroke="hsl(235, 82%, 66%)" stroke-opacity="0.5"/>
+  <text x="43" y="114" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#ffffff">UMUM &amp; SELF IMPROVEMENT</text>
+
+  <line x1="30" y1="146" x2="86" y2="146" stroke="hsl(235, 82%, 66%)" stroke-width="3" stroke-linecap="round"/>
+
+      <text x="30" y="186" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" fill="#ffffff" letter-spacing="-0.2">Erlangga X-press TKA</text>
+    <text x="30" y="223" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" fill="#ffffff" letter-spacing="-0.2">Produk/Projek</text>
+    <text x="30" y="260" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" fill="#ffffff" letter-spacing="-0.2">Kreatif Dan</text>
+    <text x="30" y="297" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" fill="#ffffff" letter-spacing="-0.2">Kewirausahaan</text>
+
+  <text x="30" y="335" font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="600" fill="#ffffff" opacity="0.88">Berti Sagendra, M.Pd., Dra. Dwi Harti, M.Pd.</text>
+
+  <line x1="30" y1="440" x2="370" y2="440" stroke="#ffffff" stroke-opacity="0.18"/>
+
+  <text x="30" y="468" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#ffffff" opacity="0.78">Erlangga • 2025</text>
+  <text x="30" y="492" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" letter-spacing="1" fill="hsl(235, 82%, 66%)" opacity="0.95">DANA BOS 2026</text>
+
+  <rect x="34" y="540" width="46" height="3" rx="1.5" fill="hsl(235, 82%, 66%)"/>
+  <rect x="86" y="540" width="14" height="3" rx="1.5" fill="#ffffff" opacity="0.35"/>
+</svg>

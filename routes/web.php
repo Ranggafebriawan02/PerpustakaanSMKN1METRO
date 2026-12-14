@@ -11,6 +11,9 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Halaman Utama: Langsung Form Peminjaman Buku (Tanpa Login)
 Route::get('/', [PerpusController::class, 'showPinjamCepat'])->name('home');
+Route::get('/profil', [PerpusController::class, 'showProfil'])->name('profil.perpustakaan');
+Route::get('/pengunjung', [PerpusController::class, 'showPengunjung'])->name('pengunjung.index');
+Route::post('/pengunjung', [PerpusController::class, 'storePengunjung'])->name('pengunjung.store');
 
 // Dashboard Petugas Perpustakaan
 Route::get('/dashboard', [PerpusController::class, 'index'])->name('perpus.index');
@@ -18,6 +21,7 @@ Route::get('/dashboard', [PerpusController::class, 'index'])->name('perpus.index
 // Halaman Khusus Portal Siswa
 Route::get('/siswa', [PerpusController::class, 'siswaDashboard'])->name('siswa.dashboard');
 Route::post('/siswa/foto', [PerpusController::class, 'updateFotoSiswa'])->name('siswa.foto.update');
+Route::post('/siswa/password', [PerpusController::class, 'updatePasswordSiswa'])->name('siswa.password.update');
 
 // Halaman Pure Peminjaman Khusus Jam Pelajaran
 Route::get('/pinjam-cepat', [PerpusController::class, 'showPinjamCepat'])->name('pinjam.cepat');
@@ -38,9 +42,14 @@ Route::prefix('perpus')->name('perpus.')->group(function () {
 
     // Transaksi & Sirkulasi
     Route::post('/transaksi/{id}/kembali', [PerpusController::class, 'kembalikanBuku'])->name('transaksi.kembali');
+    Route::get('/laporan/sirkulasi', [PerpusController::class, 'exportLaporanSirkulasi'])->name('laporan.sirkulasi');
     Route::get('/buku/search-ajax', [PerpusController::class, 'searchBukuAjax'])->name('buku.search.ajax');
     Route::post('/buku', [PerpusController::class, 'storeBuku'])->name('buku.store');
+    Route::put('/buku/{id}', [PerpusController::class, 'updateBuku'])->name('buku.update');
+    Route::delete('/buku/{id}', [PerpusController::class, 'destroyBuku'])->name('buku.destroy');
     Route::post('/transaksi', [PerpusController::class, 'storeTransaksi'])->name('transaksi.store');
     Route::post('/kasus', [PerpusController::class, 'storeKasus'])->name('kasus.store');
+    Route::patch('/kasus/{id}/status', [PerpusController::class, 'updateStatusKasus'])->name('kasus.status');
     Route::post('/pengaturan', [PerpusController::class, 'updatePengaturan'])->name('pengaturan.update');
+    Route::post('/password', [PerpusController::class, 'updatePasswordPetugas'])->name('password.update');
 });

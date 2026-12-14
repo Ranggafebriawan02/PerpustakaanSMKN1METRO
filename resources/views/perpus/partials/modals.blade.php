@@ -1,4 +1,4 @@
-﻿  <!-- MODAL DETAIL PEMINJAMAN LENGKAP -->
+  <!-- MODAL DETAIL PEMINJAMAN LENGKAP -->
   <div id="modal-detail-peminjaman" class="hidden fixed inset-0 z-50 bg-black/60  flex items-center justify-center p-4">
     <div class="bg-white rounded-xl max-w-2xl w-full p-4 sm:p-6 shadow-sm relative max-h-[90vh] overflow-y-auto border border-slate-200/70 space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -100,7 +100,9 @@
           </div>
           <div class="grid grid-cols-2 gap-3 text-xs border-y border-slate-100 py-3">
             <div><span class="text-slate-400 block text-[11px]">Kode Barcode</span><span id="detail-barcode" class="font-mono font-bold text-slate-800">BK-000123</span></div>
+            <div><span class="text-slate-400 block text-[11px]">Klasifikasi DDC</span><span id="detail-ddc" class="font-mono font-bold text-slate-800">-</span></div>
             <div><span class="text-slate-400 block text-[11px]">ISBN</span><span id="detail-isbn" class="font-semibold text-slate-800">978xxx</span></div>
+            <div><span class="text-slate-400 block text-[11px]">Jenis Koleksi</span><span id="detail-jenis" class="font-semibold text-slate-800">Buku Paket/Teks</span></div>
             <div><span class="text-slate-400 block text-[11px]">Penerbit</span><span id="detail-penerbit" class="font-semibold text-slate-800">Penerbit</span></div>
             <div><span class="text-slate-400 block text-[11px]">Tahun</span><span id="detail-tahun" class="font-bold text-slate-800">2021</span></div>
             <div><span class="text-slate-400 block text-[11px]">Lokasi Rak</span><span id="detail-rak" class="font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded inline-block">R-01-A</span></div>
@@ -109,6 +111,20 @@
           <div>
             <h4 class="text-xs font-bold text-slate-800 mb-1">Deskripsi / Sinopsis</h4>
             <p id="detail-deskripsi" class="text-xs text-slate-600 leading-relaxed"></p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+            <button type="button" onclick="openEditBukuModal()" class="min-h-[44px] px-4 bg-sky-700 hover:bg-sky-800 text-white rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors">
+              <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Edit Buku</span>
+            </button>
+            <form id="form-hapus-buku" method="POST" onsubmit="return confirm('Hapus buku ini dari katalog?')">
+              @csrf
+              @method('DELETE')
+              <button type="submit" class="min-h-[44px] px-4 bg-white border border-rose-300 text-rose-700 hover:bg-rose-50 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+                <span>Hapus Buku</span>
+              </button>
+            </form>
           </div>
         </div>
       </div>
@@ -134,10 +150,14 @@
           <label class="block font-bold mb-1 text-slate-700">Judul Buku *</label>
           <input type="text" name="judul_buku" required placeholder="Contoh: Praktikum Akuntansi Lembaga SMK" class="w-full px-3 py-2 border rounded-xl" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block font-bold mb-1 text-slate-700">Kode Barcode *</label>
-            <input type="text" name="kode_barcode" required placeholder="BK-AKL002" class="w-full px-3 py-2 border rounded-xl font-mono" />
+            <input type="text" name="kode_barcode" required placeholder="26.5046" class="w-full px-3 py-2 border rounded-xl font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1 text-slate-700">No. Klasifikasi DDC</label>
+            <input type="text" name="no_klasifikasi" placeholder="657 / 005.1" class="w-full px-3 py-2 border rounded-xl font-mono" />
           </div>
           <div>
             <label class="block font-bold mb-1 text-slate-700">ISBN *</label>
@@ -170,6 +190,15 @@
               <option value="Usaha Perjalanan Wisata (UPW)">Pariwisata (UPW)</option>
               <option value="Novel & Sastra">Novel / Sastra</option>
               <option value="Umum & Self Improvement">Umum & Pengembangan Diri</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1 text-slate-700">Jenis Koleksi</label>
+            <select name="jenis_koleksi" class="w-full px-3 py-2 border rounded-xl bg-white font-medium">
+              <option value="Buku Paket/Teks">Buku Paket/Teks</option>
+              <option value="Non Fiksi">Non Fiksi</option>
+              <option value="Referensi">Referensi</option>
+              <option value="Fiksi">Fiksi</option>
             </select>
           </div>
           <div>
@@ -220,8 +249,8 @@
             <input type="number" name="stok_total" required value="10" min="1" class="w-full px-3 py-2 border rounded-xl font-bold text-sky-700" />
           </div>
           <div>
-            <label class="block font-bold mb-1 text-slate-700">URL Gambar Cover</label>
-            <input type="url" name="cover_img" value="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400" class="w-full px-3 py-2 border rounded-xl" />
+            <label class="block font-bold mb-1 text-slate-700">URL Gambar Cover <span class="font-normal text-slate-400">(opsional)</span></label>
+            <input type="url" name="cover_img" placeholder="Kosongkan untuk sampul otomatis" class="w-full px-3 py-2 border rounded-xl" />
           </div>
         </div>
         <div>
@@ -236,7 +265,107 @@
     </div>
   </div>
 
-  <!-- MODAL TAMBAH ANGGOTA / SISWA OLEH PETUGAS -->
+  <!-- MODAL EDIT BUKU -->
+  <div id="modal-edit-buku" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-xl w-full p-4 sm:p-6 relative max-h-[90vh] overflow-y-auto space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-bold text-base text-slate-900">Edit Data Buku</h3>
+          <p class="text-xs text-slate-600">Perbarui informasi buku dan stok inventaris</p>
+        </div>
+        <button type="button" onclick="closeModalEditBuku()" aria-label="Tutup modal" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-800 rounded-xl">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <form id="form-edit-buku" method="POST" class="space-y-3.5 text-sm sm:text-xs">
+        @csrf
+        @method('PUT')
+        <div>
+          <label class="block font-bold mb-1 text-slate-700">Judul Buku *</label>
+          <input type="text" name="judul_buku" id="edit-buku-judul" required class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold mb-1 text-slate-700">Kode Barcode *</label>
+            <input type="text" name="kode_barcode" id="edit-buku-barcode" required class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1 text-slate-700">No. Klasifikasi DDC</label>
+            <input type="text" name="no_klasifikasi" id="edit-buku-ddc" placeholder="657 / 005.1" class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1 text-slate-700">ISBN *</label>
+            <input type="text" name="isbn" id="edit-buku-isbn" required class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl font-mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1 text-slate-700">Penulis *</label>
+            <input type="text" name="penulis" id="edit-buku-penulis" required class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1 text-slate-700">Penerbit *</label>
+            <input type="text" name="penerbit" id="edit-buku-penerbit" required class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold mb-1 text-slate-700">Tahun Terbit *</label>
+            <input type="number" name="tahun_terbit" id="edit-buku-tahun" required class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1 text-slate-700">Kategori / Jurusan *</label>
+            <select name="kategori" id="edit-buku-kategori" class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl bg-white font-medium">
+              <option value="Akuntansi & Keuangan (AKL)">Akuntansi (AKL)</option>
+              <option value="Bisnis Daring & Pemasaran (BDP)">Pemasaran (BDP)</option>
+              <option value="Tata Kelola Perkantoran (OTKP)">Perkantoran (OTKP)</option>
+              <option value="Perhotelan">Perhotelan</option>
+              <option value="Tata Boga">Tata Boga</option>
+              <option value="Usaha Perjalanan Wisata (UPW)">Pariwisata (UPW)</option>
+              <option value="Novel & Sastra">Novel / Sastra</option>
+              <option value="Umum & Self Improvement">Umum & Pengembangan Diri</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1 text-slate-700">Jenis Koleksi</label>
+            <select name="jenis_koleksi" id="edit-buku-jenis" class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl bg-white font-medium">
+              <option value="Buku Paket/Teks">Buku Paket/Teks</option>
+              <option value="Non Fiksi">Non Fiksi</option>
+              <option value="Referensi">Referensi</option>
+              <option value="Fiksi">Fiksi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1 text-slate-700">Lokasi Rak *</label>
+            <input type="text" name="lokasi_rak" id="edit-buku-rak" required class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1 text-slate-700">Stok Tersedia *</label>
+            <input type="number" name="stok_tersedia" id="edit-buku-stok-tersedia" required min="0" class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl font-bold text-sky-700" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1 text-slate-700">Stok Total *</label>
+            <input type="number" name="stok_total" id="edit-buku-stok-total" required min="1" class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl font-bold text-slate-800" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1 text-slate-700">URL Gambar Cover</label>
+          <input type="url" name="cover_img" id="edit-buku-cover" class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1 text-slate-700">Sinopsis / Ringkasan Buku</label>
+          <textarea name="deskripsi" id="edit-buku-deskripsi" rows="2" class="w-full p-3 text-base sm:text-xs border border-slate-300 rounded-xl"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeModalEditBuku()" class="min-h-[44px] px-4 border border-slate-300 rounded-xl font-semibold text-slate-700">Batal</button>
+          <button type="submit" class="min-h-[44px] px-5 bg-sky-700 hover:bg-sky-800 text-white rounded-xl font-bold transition-colors">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
   <div id="modal-tambah-anggota" class="hidden fixed inset-0 z-50 bg-black/60  flex items-center justify-center p-4">
     <div class="bg-white rounded-xl max-w-md w-full p-4 sm:p-6 shadow-sm relative max-h-[90vh] overflow-y-auto space-y-4 border border-sky-100">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">

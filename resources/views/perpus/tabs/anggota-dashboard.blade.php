@@ -43,10 +43,16 @@
             </div>
 
             <!-- Kartu ID Digital Petugas -->
-            <div class="bg-white p-4 sm:p-6 rounded-xl border border-slate-200/70 shadow-[0_1px_2px_rgba(15,23,42,.04)] space-y-4">
-              <div class="flex items-center gap-2 font-bold text-sm text-slate-800 border-b border-slate-100 pb-3">
-                <i data-lucide="credit-card" class="w-4 h-4 text-sky-600"></i>
-                <span>Kartu ID Digital Petugas</span>
+            <div class="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 space-y-4">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2 font-bold text-sm text-slate-800">
+                  <i data-lucide="credit-card" class="w-4 h-4 text-sky-700" aria-hidden="true"></i>
+                  <span>Kartu ID Digital Petugas</span>
+                </div>
+                <button type="button" onclick="window.print()" class="no-print min-h-[44px] px-3 bg-white border border-sky-700 text-sky-700 hover:bg-sky-50 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="printer" class="w-4 h-4" aria-hidden="true"></i>
+                  <span>Cetak Kartu</span>
+                </button>
               </div>
               <div class="relative bg-sky-700 text-white p-4 sm:p-6 rounded-xl border border-sky-800 overflow-hidden max-w-lg mx-auto">
                 <div class="flex items-start justify-between gap-2 relative z-10">
@@ -71,6 +77,34 @@
                 </div>
               </div>
             </div>
+
+            <!-- Ubah Password Petugas -->
+            <form action="{{ route('perpus.password.update') }}" method="POST" class="no-print bg-white p-4 sm:p-6 rounded-xl border border-slate-200 space-y-4">
+              @csrf
+              <div class="flex items-center gap-2 font-bold text-sm text-slate-800 border-b border-slate-100 pb-3">
+                <i data-lucide="lock" class="w-4 h-4 text-sky-700" aria-hidden="true"></i>
+                <span>Ubah Password Petugas</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Password Lama</label>
+                  <input type="password" name="password_lama" required autocomplete="current-password" class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Password Baru</label>
+                  <input type="password" name="password_baru" required minlength="6" autocomplete="new-password" class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Ulangi Password Baru</label>
+                  <input type="password" name="password_baru_confirmation" required minlength="6" autocomplete="new-password" class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl" />
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" class="w-full sm:w-auto min-h-[44px] px-5 bg-sky-700 hover:bg-sky-800 text-white rounded-xl text-sm font-bold transition-colors">
+                  Simpan Password Baru
+                </button>
+              </div>
+            </form>
           </div>
 
           <!-- Statistik & Info -->
@@ -115,6 +149,34 @@
                 </div>
               </div>
             </div>
+
+            <!-- Ubah Password Petugas -->
+            <form action="{{ route('perpus.password.update') }}" method="POST" class="no-print bg-white p-4 sm:p-6 rounded-xl border border-slate-200 space-y-4">
+              @csrf
+              <div class="flex items-center gap-2 font-bold text-sm text-slate-800 border-b border-slate-100 pb-3">
+                <i data-lucide="lock" class="w-4 h-4 text-sky-700" aria-hidden="true"></i>
+                <span>Ubah Password Petugas</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Password Lama</label>
+                  <input type="password" name="password_lama" required autocomplete="current-password" class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Password Baru</label>
+                  <input type="password" name="password_baru" required minlength="6" autocomplete="new-password" class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Ulangi Password Baru</label>
+                  <input type="password" name="password_baru_confirmation" required minlength="6" autocomplete="new-password" class="w-full min-h-[44px] px-3 text-base sm:text-xs border border-slate-300 rounded-xl" />
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" class="w-full sm:w-auto min-h-[44px] px-5 bg-sky-700 hover:bg-sky-800 text-white rounded-xl text-sm font-bold transition-colors">
+                  Simpan Password Baru
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       </section>

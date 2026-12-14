@@ -66,11 +66,46 @@
       }, 300); // Debounce 300ms agar efisien
     }
 
+    function toggleKatalogDropdown() {
+      const submenu = document.getElementById('sidebar-katalog-submenu');
+      const btn = document.getElementById('nav-btn-katalog');
+      const chev = document.getElementById('sidebar-katalog-chevron');
+      if (!submenu) return;
+      const isHidden = submenu.classList.contains('hidden');
+      submenu.classList.toggle('hidden', !isHidden);
+      if (btn) btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+      if (chev) chev.classList.toggle('rotate-180', isHidden);
+    }
+
+    function syncTahunBosUI(thn) {
+      const input = document.getElementById('katalog-tahun-bos-ajax');
+      if (input) input.value = thn;
+      document.querySelectorAll('.sidebar-bos-btn').forEach(b => {
+        const aktif = (b.dataset.sidebarBos || '') === thn;
+        b.className = aktif
+          ? 'sidebar-bos-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-50 text-sky-700 transition-colors'
+          : 'sidebar-bos-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-colors';
+      });
+    }
+
+    function pilihTahunBosDariSidebar(thn) {
+      navigateTab('katalog');
+      const submenu = document.getElementById('sidebar-katalog-submenu');
+      const btn = document.getElementById('nav-btn-katalog');
+      const chev = document.getElementById('sidebar-katalog-chevron');
+      if (submenu) submenu.classList.remove('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      if (chev) chev.classList.add('rotate-180');
+      syncTahunBosUI(thn || '');
+      triggerSearchAjax();
+    }
+
     function triggerSearchAjax() {
       const q = document.getElementById('katalog-search-ajax').value;
       const kategori = document.getElementById('katalog-kategori-ajax').value;
       const status = document.getElementById('katalog-status-ajax').value;
       const rak = document.getElementById('katalog-rak-ajax').value;
+      const tahunBos = document.getElementById('katalog-tahun-bos-ajax')?.value || '';
       const spinner = document.getElementById('search-spinner');
 
       spinner.classList.remove('hidden');
@@ -79,7 +114,8 @@
         q: q,
         kategori: kategori,
         status: status,
-        rak: rak
+        rak: rak,
+        tahun_bos: tahunBos
       });
 
       fetch(`/perpus/buku/search-ajax?${params.toString()}`, {
@@ -93,7 +129,8 @@
         spinner.classList.add('hidden');
         if (res.status === 'success') {
           renderAjaxKatalogResults(res.data);
-          document.getElementById('ajax-result-status').innerText = `Menemukan ${res.count} koleksi buku`;
+          const totalEks = (res.data || []).reduce((acc, b) => acc + Number(b.stok_total || 0), 0);
+          document.getElementById('ajax-result-status').innerText = `${res.count} judul (${totalEks.toLocaleString('id-ID')} eksemplar)`;
         }
       })
       .catch(err => {
@@ -114,7 +151,11 @@
 
       // Render Desktop Table
       tbody.innerHTML = data.map(b => {
-        const cover = b.cover_img || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400';
+        const initial = (b.judul_buku || 'B').trim().charAt(0).toUpperCase();
+        const coverSrc = b.cover_url || b.cover_img || '';
+        const coverHtml = coverSrc
+          ? `<img src="${coverSrc}" alt="${b.judul_buku}" loading="lazy" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover">`
+          : '';
         const isTersedia = b.stok_tersedia > 0;
         const statusBadge = isTersedia 
           ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-300">Tersedia</span>`
@@ -126,7 +167,10 @@
           <tr class="hover:bg-sky-50/50 transition-colors">
             <td class="py-3 px-4">
               <div class="flex items-center gap-3">
-                <img src="${cover}" alt="${b.judul_buku}" class="w-10 h-14 object-cover rounded-lg shadow border border-slate-200 flex-shrink-0">
+                <div class="relative w-10 h-14 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 font-extrabold text-sm flex items-center justify-center flex-shrink-0 overflow-hidden">
+                  <span>${initial}</span>
+                  ${coverHtml}
+                </div>
                 <div>
                   <h4 class="font-bold text-slate-900 leading-snug line-clamp-1 hover:text-sky-600 transition-colors">${b.judul_buku}</h4>
                   <p class="text-[11px] text-slate-400">${b.penerbit} (${b.tahun_terbit})</p>
@@ -142,6 +186,7 @@
             <td class="py-3 px-2 text-center font-bold text-slate-700">${b.tahun_terbit}</td>
             <td class="py-3 px-2 text-center">
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800">${b.kategori}</span>
+              ${b.tahun_anggaran_bos ? `<span class="block mt-1 text-[10px] font-bold text-slate-600">BOS ${b.tahun_anggaran_bos}</span>` : ''}
             </td>
             <td class="py-3 px-2 text-center">
               <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap bg-amber-50 text-amber-700 border border-amber-200">${b.lokasi_rak}</span>
@@ -161,17 +206,25 @@
 
       // Render Mobile Cards
       cards.innerHTML = data.map(b => {
-        const cover = b.cover_img || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400';
+        const initial = (b.judul_buku || 'B').trim().charAt(0).toUpperCase();
+        const coverSrc = b.cover_url || b.cover_img || '';
+        const coverHtml = coverSrc
+          ? `<img src="${coverSrc}" alt="${b.judul_buku}" loading="lazy" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover">`
+          : '';
         const bJson = JSON.stringify(b).replace(/"/g, '&quot;');
         return `
           <div onclick="showDetailBukuModal(${bJson})" class="bg-white p-3.5 rounded-xl border border-slate-200/70 shadow-[0_1px_2px_rgba(15,23,42,.04)] flex items-center justify-between gap-3 active:scale-[0.99] transition-transform cursor-pointer hover:border-sky-300">
             <div class="flex items-center gap-3">
-              <img src="${cover}" alt="${b.judul_buku}" class="w-12 h-16 object-cover rounded-xl shadow border border-slate-100 flex-shrink-0">
+              <div class="relative w-12 h-16 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 font-extrabold text-base flex items-center justify-center flex-shrink-0 overflow-hidden">
+                <span>${initial}</span>
+                ${coverHtml}
+              </div>
               <div class="space-y-1">
                 <h4 class="font-bold text-xs text-slate-900 leading-tight line-clamp-1">${b.judul_buku}</h4>
                 <p class="text-[11px] text-slate-400 font-medium">${b.penulis}</p>
-                <div class="flex items-center gap-2 text-[11px]">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                   <span class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold rounded">${b.lokasi_rak}</span>
+                  ${b.tahun_anggaran_bos ? `<span class="px-2 py-0.5 bg-sky-50 text-sky-700 font-bold rounded border border-sky-200">BOS ${b.tahun_anggaran_bos}</span>` : ''}
                   <span class="text-slate-600 font-semibold">Stok: <strong class="text-sky-700">${b.stok_tersedia}/${b.stok_total}</strong></span>
                 </div>
               </div>
@@ -203,6 +256,7 @@
       document.getElementById('katalog-kategori-ajax').value = '';
       document.getElementById('katalog-status-ajax').value = '';
       document.getElementById('katalog-rak-ajax').value = '';
+      syncTahunBosUI('');
       quickFilterCategoryAjax('');
     }
 
@@ -324,29 +378,62 @@
     });
 
     // Modal Details
+    window._currentDetailBuku = null;
+
     function showDetailBukuModal(buku) {
-      document.getElementById('detail-cover').src = buku.cover_img || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400';
+      window._currentDetailBuku = buku;
+      document.getElementById('detail-cover').src = buku.cover_url || buku.cover_img || '';
       document.getElementById('detail-judul').innerText = buku.judul_buku;
       document.getElementById('detail-penulis').innerText = `Penulis: ${buku.penulis}`;
       document.getElementById('detail-kategori').innerText = buku.kategori;
       document.getElementById('detail-barcode').innerText = buku.kode_barcode;
+      document.getElementById('detail-ddc').innerText = buku.no_klasifikasi || '-';
       document.getElementById('detail-isbn').innerText = buku.isbn;
+      document.getElementById('detail-jenis').innerText = buku.jenis_koleksi || 'Buku Paket/Teks';
       document.getElementById('detail-penerbit').innerText = buku.penerbit;
       document.getElementById('detail-tahun').innerText = buku.tahun_terbit;
       document.getElementById('detail-rak').innerText = buku.lokasi_rak;
       document.getElementById('detail-stok').innerText = `${buku.stok_tersedia} / ${buku.stok_total} Eksemplar`;
       document.getElementById('detail-deskripsi').innerText = buku.deskripsi || 'Tidak ada sinopsis.';
 
+      const formHapus = document.getElementById('form-hapus-buku');
+      if (formHapus) formHapus.action = `{{ url('/perpus/buku') }}/${buku.id_buku}`;
+
       // Informasi Pengadaan Dana BOS
       const sumber = buku.sumber_dana || 'DANA BOS Reguler';
       const thn = buku.tahun_anggaran_bos || '2024';
       const periode = buku.periode_bos || 'Tahap 1';
       document.getElementById('detail-bos-sumber').innerText = sumber;
-      document.getElementById('detail-bos-periode').innerText = `T.A ${thn} â€¢ ${periode}`;
+      document.getElementById('detail-bos-periode').innerText = `T.A ${thn} • ${periode}`;
 
       document.getElementById('modal-detail-buku').classList.remove('hidden');
       lucide.createIcons();
     }
+
+    function openEditBukuModal() {
+      const b = window._currentDetailBuku;
+      if (!b) return;
+      closeModalDetailBuku();
+      document.getElementById('form-edit-buku').action = `{{ url('/perpus/buku') }}/${b.id_buku}`;
+      document.getElementById('edit-buku-judul').value = b.judul_buku || '';
+      document.getElementById('edit-buku-barcode').value = b.kode_barcode || '';
+      document.getElementById('edit-buku-ddc').value = b.no_klasifikasi || '';
+      document.getElementById('edit-buku-isbn').value = b.isbn || '';
+      document.getElementById('edit-buku-jenis').value = b.jenis_koleksi || 'Buku Paket/Teks';
+      document.getElementById('edit-buku-penulis').value = b.penulis || '';
+      document.getElementById('edit-buku-penerbit').value = b.penerbit || '';
+      document.getElementById('edit-buku-tahun').value = b.tahun_terbit || '';
+      document.getElementById('edit-buku-kategori').value = b.kategori || 'Umum & Self Improvement';
+      document.getElementById('edit-buku-rak').value = b.lokasi_rak || '';
+      document.getElementById('edit-buku-stok-tersedia').value = b.stok_tersedia ?? 0;
+      document.getElementById('edit-buku-stok-total').value = b.stok_total ?? 1;
+      document.getElementById('edit-buku-cover').value = b.cover_img || '';
+      document.getElementById('edit-buku-deskripsi').value = b.deskripsi || '';
+      document.getElementById('modal-edit-buku').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModalEditBuku() { document.getElementById('modal-edit-buku').classList.add('hidden'); }
 
     function closeModalDetailBuku() { document.getElementById('modal-detail-buku').classList.add('hidden'); }
     function openModalTambahBuku() { document.getElementById('modal-tambah-buku').classList.remove('hidden'); }
@@ -380,7 +467,7 @@
       if (trx.detail_transaksi && trx.detail_transaksi.length > 0) {
         tbody.innerHTML = trx.detail_transaksi.map(dt => {
           const b = dt.buku || {};
-          const cover = b.cover_img || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=100';
+          const cover = b.cover_url || b.cover_img || '';
           return `
             <tr class="hover:bg-slate-50">
               <td class="py-2.5 px-3">

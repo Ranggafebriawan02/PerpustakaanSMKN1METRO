@@ -15,6 +15,8 @@
           </button>
         </div>
 
+        <input type="hidden" id="katalog-tahun-bos-ajax" value="">
+
         <!-- Filter Card Cerah -->
         <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -84,12 +86,9 @@
         </div>
 
         <!-- Info Hasil Pencarian AJAX -->
-        <div class="flex items-center justify-between text-xs px-1">
-          <span class="text-slate-500 font-medium">
-            Status pencarian: <strong id="ajax-result-status" class="text-sky-700 font-bold">Memuat {{ $bukuList->count() }} koleksi buku</strong>
-          </span>
-          <span class="text-[11px] text-amber-600 font-semibold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200 flex items-center gap-1">
-            <i data-lucide="zap" class="w-3 h-3 text-amber-500"></i> Hasil Otomatis (Tanpa Refresh Halaman)
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs px-1">
+          <span class="text-slate-600 font-medium">
+            Menampilkan: <strong id="ajax-result-status" class="text-sky-700 font-bold">{{ $bukuList->count() }} judul ({{ number_format($bukuList->sum('stok_total')) }} eksemplar)</strong>
           </span>
         </div>
 
@@ -116,7 +115,10 @@
                 <tr class="hover:bg-sky-50/50 transition-colors">
                   <td class="py-3 px-4">
                     <div class="flex items-center gap-3">
-                      <img src="{{ $b->cover_img ?? 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400' }}" alt="{{ $b->judul_buku }}" class="w-10 h-14 object-cover rounded-lg shadow border border-slate-200 flex-shrink-0">
+                      <div class="relative w-10 h-14 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 font-extrabold text-sm flex items-center justify-center flex-shrink-0 overflow-hidden">
+                        <span>{{ strtoupper(substr($b->judul_buku, 0, 1)) }}</span>
+                        <img src="{{ $b->cover_url }}" alt="{{ $b->judul_buku }}" loading="lazy" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover">
+                      </div>
                       <div>
                         <h4 class="font-bold text-slate-900 leading-snug line-clamp-1 hover:text-sky-600 transition-colors">{{ $b->judul_buku }}</h4>
                         <p class="text-[11px] text-slate-400">{{ $b->penerbit }} ({{ $b->tahun_terbit }})</p>
@@ -132,6 +134,9 @@
                   <td class="py-3 px-2 text-center font-bold text-slate-700">{{ $b->tahun_terbit }}</td>
                   <td class="py-3 px-2 text-center">
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800">{{ $b->kategori }}</span>
+                    @if($b->tahun_anggaran_bos)
+                      <span class="block mt-1 text-[10px] font-bold text-slate-600">BOS {{ $b->tahun_anggaran_bos }}</span>
+                    @endif
                   </td>
                   <td class="py-3 px-2 text-center">
                     <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap bg-amber-50 text-amber-700 border border-amber-200">{{ $b->lokasi_rak }}</span>
@@ -163,12 +168,18 @@
           @foreach($bukuList as $b)
           <div onclick="showDetailBukuModal({{ json_encode($b) }})" class="bg-white p-3.5 rounded-xl border border-slate-200/70 shadow-[0_1px_2px_rgba(15,23,42,.04)] flex items-center justify-between gap-3 active:scale-[0.99] transition-transform cursor-pointer hover:border-sky-300">
             <div class="flex items-center gap-3">
-              <img src="{{ $b->cover_img ?? 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400' }}" alt="{{ $b->judul_buku }}" class="w-12 h-16 object-cover rounded-xl shadow border border-slate-100 flex-shrink-0">
+              <div class="relative w-12 h-16 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 font-extrabold text-base flex items-center justify-center flex-shrink-0 overflow-hidden">
+                <span>{{ strtoupper(substr($b->judul_buku, 0, 1)) }}</span>
+                <img src="{{ $b->cover_url }}" alt="{{ $b->judul_buku }}" loading="lazy" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover">
+              </div>
               <div class="space-y-1">
                 <h4 class="font-bold text-xs text-slate-900 leading-tight line-clamp-1">{{ $b->judul_buku }}</h4>
                 <p class="text-[11px] text-slate-400 font-medium">{{ $b->penulis }}</p>
-                <div class="flex items-center gap-2 text-[11px]">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                   <span class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold rounded">{{ $b->lokasi_rak }}</span>
+                  @if($b->tahun_anggaran_bos)
+                    <span class="px-2 py-0.5 bg-sky-50 text-sky-700 font-bold rounded border border-sky-200">BOS {{ $b->tahun_anggaran_bos }}</span>
+                  @endif
                   <span class="text-slate-600 font-semibold">Stok: <strong class="text-sky-700">{{ $b->stok_tersedia }}/{{ $b->stok_total }}</strong></span>
                 </div>
               </div>

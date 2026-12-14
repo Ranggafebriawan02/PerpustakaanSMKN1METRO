@@ -64,15 +64,15 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="space-y-1.5 sm:col-span-2">
                   <label class="block font-bold text-xs text-slate-700">Nama Resmi Perpustakaan *</label>
-                  <input type="text" name="nama_perpustakaan" value="{{ $pengaturan->nama_perpustakaan ?? 'Perpustakaan Cerdas SMKN 1 Metro' }}" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-medium focus:ring-2 focus:ring-sky-500/20" />
+                  <input type="text" name="nama_perpustakaan" value="{{ $pengaturan->nama_perpustakaan ?? 'Perpustakaan SMKN 1 Metro' }}" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-medium focus:ring-2 focus:ring-sky-500/20" />
                 </div>
                 <div class="space-y-1.5">
                   <label class="block font-bold text-xs text-slate-700">Nama Kepala Perpustakaan *</label>
-                  <input type="text" name="kepala_perpustakaan" value="{{ $pengaturan->kepala_perpustakaan ?? 'Dra. Siti Aminah, M.Pd.' }}" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-medium focus:ring-2 focus:ring-sky-500/20" />
+                  <input type="text" name="kepala_perpustakaan" value="{{ $pengaturan->kepala_perpustakaan ?? 'Jarwoto, S.Pd.' }}" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-medium focus:ring-2 focus:ring-sky-500/20" />
                 </div>
                 <div class="space-y-1.5">
                   <label class="block font-bold text-xs text-slate-700">NIP Kepala Perpustakaan *</label>
-                  <input type="text" name="nip_kepala" value="{{ $pengaturan->nip_kepala ?? '196908151994032002' }}" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-mono focus:ring-2 focus:ring-sky-500/20" />
+                  <input type="text" name="nip_kepala" value="{{ $pengaturan->nip_kepala ?? '-' }}" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-mono focus:ring-2 focus:ring-sky-500/20" />
                 </div>
                 <div class="space-y-1.5 sm:col-span-2">
                   <label class="block font-bold text-xs text-slate-700">Jam Operasional Layanan *</label>
@@ -119,8 +119,8 @@
                 <span>Identitas Penanggung Jawab</span>
               </div>
               <div class="text-xs space-y-1">
-                <p class="font-extrabold text-sm">{{ $pengaturan->kepala_perpustakaan ?? 'Dra. Siti Aminah, M.Pd.' }}</p>
-                <p class="text-sky-200 font-mono text-[11px]">NIP: {{ $pengaturan->nip_kepala ?? '196908151994032002' }}</p>
+                <p class="font-extrabold text-sm">{{ $pengaturan->kepala_perpustakaan ?? 'Jarwoto, S.Pd.' }}</p>
+                <p class="text-sky-200 font-mono text-[11px]">NIP: {{ $pengaturan->nip_kepala ?? '-' }}</p>
                 <p class="text-[11px] text-sky-100 pt-1 border-t border-white/20">Jam Layanan: {{ $pengaturan->jam_layanan ?? '07.00 - 15.30 WIB' }}</p>
               </div>
             </div>

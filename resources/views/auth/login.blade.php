@@ -182,10 +182,16 @@
           <p class="text-sky-700 font-bold mt-0.5">Kunjungi Ruang Perpustakaan Lantai 1 SMKN 1 Metro</p>
         </div>
 
-        <a href="{{ route('home') }}" class="mt-4 min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-sky-700 transition-colors">
-          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
-          <span>Kembali ke Peminjaman Cepat</span>
-        </a>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <a href="{{ route('home') }}" class="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-sky-700 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Peminjaman Cepat</span>
+          </a>
+          <div class="flex items-center gap-3">
+            <a href="{{ route('pengunjung.index') }}" class="min-h-[44px] inline-flex items-center text-sm font-semibold text-sky-700 hover:underline">Absen Pengunjung</a>
+            <a href="{{ route('profil.perpustakaan') }}" class="min-h-[44px] inline-flex items-center text-sm font-semibold text-sky-700 hover:underline">Profil</a>
+          </div>
+        </div>
       </div>
     </main>
   </div>

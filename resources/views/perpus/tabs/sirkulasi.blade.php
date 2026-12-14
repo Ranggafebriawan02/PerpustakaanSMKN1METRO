@@ -14,10 +14,20 @@
             </div>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">Peminjaman jam pelajaran dan status pengembalian buku siswa.</p>
           </div>
-          <a href="{{ route('pinjam.cepat') }}" class="inline-flex items-center justify-center gap-2 w-full sm:w-auto shrink-0 h-11 px-5 bg-sky-600 hover:bg-sky-700 active:scale-[.99] text-white rounded-xl text-sm font-bold shadow-sm transition">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Pinjam Jam Pelajaran</span>
-          </a>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <a href="{{ route('perpus.laporan.sirkulasi') }}" class="min-h-[44px] px-3.5 bg-white border border-slate-300 text-slate-800 hover:bg-slate-50 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Ekspor CSV</span>
+            </a>
+            <button type="button" onclick="window.print()" class="min-h-[44px] px-3.5 bg-white border border-slate-300 text-slate-800 hover:bg-slate-50 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="printer" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Cetak</span>
+            </button>
+            <a href="{{ route('pinjam.cepat') }}" class="inline-flex items-center justify-center gap-2 flex-1 sm:flex-none shrink-0 min-h-[44px] px-5 bg-sky-700 hover:bg-sky-800 text-white rounded-xl text-sm font-bold transition-colors">
+              <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Pinjam Jam Pelajaran</span>
+            </a>
+          </div>
         </div>
 
         <!-- Kartu statistik sekaligus tombol filter -->
@@ -100,7 +110,7 @@
                 <td class="col-span-2 row-start-2 min-w-0 mt-3 pt-3 border-t border-slate-100 lg:border-t-0 lg:mt-0 lg:py-4 lg:px-3">
                   @if($buku)
                     <div class="flex items-start gap-3">
-                      <img src="{{ $buku->cover_img ?? 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=100' }}" alt="Sampul buku" class="w-10 h-14 object-cover rounded-md ring-1 ring-slate-200 shrink-0">
+                      <img src="{{ $buku->cover_url }}" alt="Sampul buku" class="w-10 h-14 object-cover rounded-md ring-1 ring-slate-200 shrink-0">
                       <div class="min-w-0">
                         <p class="cell-judul text-sm font-semibold text-slate-900 leading-5 line-clamp-2">{{ $buku->judul_buku }}</p>
                         <p class="text-xs leading-5 text-slate-500">{{ $buku->kategori }} &bull; {{ $buku->lokasi_rak }}</p>

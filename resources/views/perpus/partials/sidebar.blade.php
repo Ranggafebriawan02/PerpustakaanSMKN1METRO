@@ -1,4 +1,4 @@
-﻿  <!-- ==================== SIDEBAR ==================== -->
+  <!-- ==================== SIDEBAR ==================== -->
   <aside id="desktop-sidebar" class="hidden md:flex flex-col w-64 bg-white border-r border-slate-200/80 text-slate-700 flex-shrink-0 select-none z-20">
     <!-- Brand -->
     <div class="px-5 h-16 flex items-center justify-between border-b border-slate-100">
@@ -21,10 +21,25 @@
       <div>
         <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 mb-2">Menu Utama</p>
         <div class="space-y-1">
-          <button onclick="navigateTab('katalog')" id="nav-btn-katalog" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-            <i data-lucide="book" class="w-[18px] h-[18px]"></i>
-            <span>Katalog Buku</span>
+          <button type="button" onclick="toggleKatalogDropdown()" id="nav-btn-katalog" aria-expanded="false" aria-controls="sidebar-katalog-submenu" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <i data-lucide="book" class="w-[18px] h-[18px]" aria-hidden="true"></i>
+            <span class="flex-1 text-left">Katalog Buku</span>
+            <i data-lucide="chevron-down" id="sidebar-katalog-chevron" class="w-4 h-4 transition-transform" aria-hidden="true"></i>
           </button>
+          <div id="sidebar-katalog-submenu" class="hidden ml-5 pl-3 border-l border-slate-200 space-y-0.5">
+            @foreach([
+              ['', 'Semua Koleksi', $bukuList->count()],
+              ['2024', 'BOS 2024', $bukuList->where('tahun_anggaran_bos', '2024')->count()],
+              ['2025', 'BOS 2025', $bukuList->where('tahun_anggaran_bos', '2025')->count()],
+              ['2026', 'BOS 2026', $bukuList->where('tahun_anggaran_bos', '2026')->count()],
+            ] as [$thnVal, $thnLabel, $jml])
+              <button type="button" data-sidebar-bos="{{ $thnVal }}" onclick="pilihTahunBosDariSidebar('{{ $thnVal }}')"
+                class="sidebar-bos-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-colors">
+                <span>{{ $thnLabel }}</span>
+                <span class="text-[11px] font-bold tabular-nums text-slate-500">{{ $jml }}</span>
+              </button>
+            @endforeach
+          </div>
           <button onclick="navigateTab('anggota-dashboard')" id="nav-btn-anggota-dashboard" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 hover:text-slate-900">
             <i data-lucide="id-card" class="w-[18px] h-[18px]"></i>
             <span>Dashboard Anggota</span>

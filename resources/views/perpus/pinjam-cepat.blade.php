@@ -53,6 +53,10 @@
           <p class="text-xs text-slate-600 lg:text-sky-200 font-medium truncate">SMK Negeri 1 Metro</p>
         </div>
       </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <a href="{{ route('pengunjung.index') }}" class="min-h-[44px] inline-flex items-center px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 lg:border-white/25 bg-white lg:bg-white/10 text-slate-700 lg:text-white hover:bg-sky-50 lg:hover:bg-white/20 transition-colors">Absen</a>
+        <a href="{{ route('profil.perpustakaan') }}" class="min-h-[44px] inline-flex items-center px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 lg:border-white/25 bg-white lg:bg-white/10 text-slate-700 lg:text-white hover:bg-sky-50 lg:hover:bg-white/20 transition-colors">Profil</a>
+      </div>
     </div>
   </header>
 
@@ -442,7 +446,7 @@
       }
       const tones = ['from-sky-900/90', 'from-teal-900/90', 'from-slate-900/90', 'from-amber-900/90'];
       wrap.innerHTML = allBooksCache.slice(0, 12).map((b, i) => {
-        const cover = b.cover_img || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400';
+        const cover = b.cover_url || b.cover_img || '';
         return `
           <button type="button" onclick="addBukuByIndex(${i})" class="book-card snap-start relative w-36 sm:w-40 flex-shrink-0 aspect-[3/4.2] rounded-xl overflow-hidden bg-slate-200 text-left shadow-md focus:outline-none focus:ring-4 focus:ring-sky-500/30">
             <img src="${cover}" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" />
@@ -515,7 +519,7 @@
       }
 
       list.innerHTML = books.map(b => {
-        const cover = b.cover_img || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400';
+        const cover = b.cover_url || b.cover_img || '';
         const bJson = JSON.stringify(b).replace(/"/g, '&quot;');
         const isSelected = selectedBooksList.some(item => item.id_buku === b.id_buku);
         return `
@@ -583,7 +587,7 @@
       } else {
         emptyNotice.classList.add('hidden');
         container.innerHTML = selectedBooksList.map((b, index) => {
-          const cover = b.cover_img || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400';
+          const cover = b.cover_url || b.cover_img || '';
           return `
             <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-between gap-3 transition">
               <div class="flex items-center gap-3">

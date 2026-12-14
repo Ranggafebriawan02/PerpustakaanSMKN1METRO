@@ -93,11 +93,28 @@
     #siswa-barcode-canvas { max-width:100%; height:80px; }
     .nis { font-family:ui-monospace,monospace; font-size:16px; font-weight:700; letter-spacing:.12em; margin-top:8px; }
     .catatan { border-top:1px dashed var(--garis); padding:14px 16px; font-size:13px; color:var(--abu); }
-    .kartu-aksi { margin-top:14px; display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
-    .btn-foto { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; border-radius:12px; background:var(--biru); color:#fff; font-size:14px; font-weight:700; border:0; }
+    .kartu-aksi { margin-top:14px; display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+    .kartu-tombol-row { display:flex; flex-wrap:wrap; gap:8px; }
+    .btn-foto { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 16px; border-radius:12px; background:var(--biru); color:#fff; font-size:14px; font-weight:700; border:0; flex:1 1 auto; }
     .btn-foto:hover { filter:brightness(.95); }
     .btn-foto:active { opacity:.85; }
+    .btn-cetak { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 16px; border-radius:12px; background:#fff; color:var(--biru); border:1px solid var(--biru); font-size:14px; font-weight:700; flex:1 1 auto; }
+    .btn-cetak:hover { background:var(--biru-muda); }
     .kartu-aksi-note { font-size:12px; color:var(--abu); }
+    .sandi-box { margin-top:20px; background:#fff; border:1px solid var(--garis); border-radius:16px; padding:16px; }
+    .sandi-box h3 { font-size:16px; font-weight:800; margin-bottom:12px; }
+    .sandi-field { margin-bottom:12px; }
+    .sandi-field label { display:block; font-size:13px; font-weight:600; margin-bottom:4px; color:var(--tinta); }
+    .sandi-field input { width:100%; min-height:46px; padding:0 12px; border:1px solid var(--garis); border-radius:12px; font-size:16px; background:#fff; }
+    .sandi-field input:focus { border-color:var(--biru); }
+    .btn-sandi { width:100%; min-height:46px; border-radius:12px; background:var(--biru); color:#fff; font-size:14px; font-weight:700; }
+    .btn-sandi:hover { filter:brightness(.95); }
+    @media print {
+      nav, .atas, .kartu-aksi, .sandi-box, .judul-halaman, .pesan { display:none !important; }
+      body { background:#fff; }
+      .isi { padding:0; max-width:420px; }
+      .kartu { border:1px solid #cbd5e1; }
+    }
     .kosong { text-align:center; color:var(--abu); padding:32px 16px; font-size:14px; }
 
     .alat { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:13px; color:var(--abu); }
@@ -210,6 +227,12 @@
     @error('foto')
       <p class="pesan err">{{ $message }}</p>
     @enderror
+    @error('password_lama')
+      <p class="pesan err">{{ $message }}</p>
+    @enderror
+    @error('password_baru')
+      <p class="pesan err">{{ $message }}</p>
+    @enderror
 
     <!-- KATALOG -->
     <section id="siswa-tab-katalog">
@@ -244,7 +267,7 @@
           <article class="buku siswa-buku-card" role="button" tabindex="0" onclick="bukaBuku(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();bukaBuku(this);}" data-stok="{{ $b->stok_tersedia }}" data-rak="{{ $b->lokasi_rak }}" data-judul="{{ strtolower($b->judul_buku) }}" data-penulis="{{ strtolower($b->penulis) }}" data-kategori="{{ $b->kategori }}">
             <div class="sampul">
               {{ strtoupper(substr($b->judul_buku, 0, 1)) }}
-              @if($b->cover_img)<img src="{{ $b->cover_img }}" width="60" height="84" alt="" loading="lazy" onerror="this.remove()">@endif
+              <img src="{{ $b->cover_url }}" width="60" height="84" alt="" loading="lazy" onerror="this.remove()">
             </div>
             <div class="info">
               <h3>{{ $b->judul_buku }}</h3>
@@ -326,12 +349,36 @@
         @endif
       </div>
       <div class="kartu-aksi">
-        <button type="button" class="btn-foto" onclick="document.getElementById('foto-siswa-input').click()">
-          <svg class="ikon" aria-hidden="true" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          Ganti Foto Profil
-        </button>
-        <p class="kartu-aksi-note">Format JPG/PNG/WEBP, maks. 2MB.</p>
+        <div class="kartu-tombol-row">
+          <button type="button" class="btn-foto" onclick="document.getElementById('foto-siswa-input').click()">
+            <svg class="ikon" aria-hidden="true" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Ganti Foto
+          </button>
+          <button type="button" class="btn-cetak" onclick="window.print()">
+            <svg class="ikon" aria-hidden="true" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Cetak Kartu
+          </button>
+        </div>
+        <p class="kartu-aksi-note">Format foto JPG/PNG/WEBP, maks. 2MB.</p>
       </div>
+
+      <form action="{{ route('siswa.password.update') }}" method="POST" class="sandi-box">
+        @csrf
+        <h3>Ubah Password</h3>
+        <div class="sandi-field">
+          <label for="siswa-pass-lama">Password Lama</label>
+          <input type="password" id="siswa-pass-lama" name="password_lama" required autocomplete="current-password">
+        </div>
+        <div class="sandi-field">
+          <label for="siswa-pass-baru">Password Baru (min. 6 karakter)</label>
+          <input type="password" id="siswa-pass-baru" name="password_baru" required minlength="6" autocomplete="new-password">
+        </div>
+        <div class="sandi-field">
+          <label for="siswa-pass-konfirmasi">Ulangi Password Baru</label>
+          <input type="password" id="siswa-pass-konfirmasi" name="password_baru_confirmation" required minlength="6" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn-sandi">Simpan Password Baru</button>
+      </form>
     </section>
   </main>
 

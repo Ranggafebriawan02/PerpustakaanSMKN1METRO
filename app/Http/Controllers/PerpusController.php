@@ -10,9 +10,57 @@ use App\Models\Transaksi;
 use App\Models\DetailTransaksi;
 use App\Models\BukuHilang;
 use App\Models\Pengaturan;
+use App\Models\Kunjungan;
 
 class PerpusController extends Controller
 {
+    /**
+     * Halaman Profil Resmi & Tata Tertib Perpustakaan SMKN 1 Metro
+     */
+    public function showProfil()
+    {
+        $pengaturan = Pengaturan::first();
+        $totalJudul = Buku::count();
+        $totalEksemplar = Buku::sum('stok_total');
+        return view('perpus.profil', compact('pengaturan', 'totalJudul', 'totalEksemplar'));
+    }
+
+    /**
+     * Halaman Absen Pengunjung Digital
+     */
+    public function showPengunjung()
+    {
+        $siswaList = Anggota::where('role', 'siswa')->orderBy('nama_lengkap', 'asc')->get();
+        $kunjunganHariIni = Kunjungan::whereDate('created_at', today())->latest()->take(50)->get();
+        return view('perpus.pengunjung', compact('siswaList', 'kunjunganHariIni'));
+    }
+
+    /**
+     * Simpan Absen Pengunjung Digital
+     */
+    public function storePengunjung(Request $request)
+    {
+        $validated = $request->validate([
+            'nama_pengunjung' => 'required|string|max:150',
+            'kelas_jabatan' => 'nullable|string|max:80',
+            'nis_nip' => 'nullable|string|max:30',
+            'keperluan' => 'required|in:Baca di Tempat,Pinjam Buku,Kembalikan Buku,Wi-Fi / Tugas',
+        ], [
+            'nama_pengunjung.required' => 'Nama pengunjung wajib diisi.',
+        ]);
+
+        if (empty($validated['nis_nip'])) {
+            $anggota = Anggota::where('nama_lengkap', trim($validated['nama_pengunjung']))->first();
+            if ($anggota) {
+                $validated['nis_nip'] = $anggota->nis_nip;
+                $validated['kelas_jabatan'] = $validated['kelas_jabatan'] ?: $anggota->kelas_jabatan;
+            }
+        }
+
+        Kunjungan::create($validated);
+
+        return redirect()->route('pengunjung.index')->with('success', 'Absen pengunjung berhasil dicatat.');
+    }
     /**
      * Tampilkan Halaman Pure Peminjaman (Jam Pelajaran)
      */
@@ -238,6 +286,41 @@ class PerpusController extends Controller
     }
 
     /**
+     * Ubah Password Siswa
+     */
+    public function updatePasswordSiswa(Request $request)
+    {
+        $nis = session('user_nis');
+        $siswa = $nis ? Anggota::where('nis_nip', $nis)->first() : null;
+        if (!$siswa) {
+            return redirect()->route('login')->withErrors(['login_error' => 'Silakan login terlebih dahulu.']);
+        }
+
+        $request->validate([
+            'password_lama' => 'required|string',
+            'password_baru' => 'required|string|min:6|confirmed',
+        ], [
+            'password_lama.required' => 'Password lama wajib diisi.',
+            'password_baru.required' => 'Password baru wajib diisi.',
+            'password_baru.min' => 'Password baru minimal 6 karakter.',
+            'password_baru.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        $lamaValid = \Illuminate\Support\Facades\Hash::check($request->password_lama, $siswa->password)
+            || $request->password_lama === '1234567'
+            || $request->password_lama === $siswa->nis_nip;
+
+        if (!$lamaValid) {
+            return redirect()->route('siswa.dashboard')->with('error', 'Password lama tidak sesuai.');
+        }
+
+        $siswa->password = bcrypt($request->password_baru);
+        $siswa->save();
+
+        return redirect()->route('siswa.dashboard')->with('success', 'Password berhasil diperbarui.');
+    }
+
+    /**
      * Endpoint Pencarian Buku via AJAX Live Search
      */
     public function searchBukuAjax(Request $request)
@@ -246,6 +329,7 @@ class PerpusController extends Controller
         $kategori = $request->get('kategori', '');
         $status = $request->get('status', '');
         $rak = $request->get('rak', '');
+        $tahunBos = $request->get('tahun_bos', '');
 
         $buku = Buku::query();
 
@@ -265,6 +349,10 @@ class PerpusController extends Controller
 
         if (!empty($rak)) {
             $buku->where('lokasi_rak', $rak);
+        }
+
+        if (!empty($tahunBos)) {
+            $buku->where('tahun_anggaran_bos', $tahunBos);
         }
 
         if ($status === 'Tersedia') {
@@ -290,11 +378,13 @@ class PerpusController extends Controller
         $validated = $request->validate([
             'judul_buku' => 'required|string|max:255',
             'kode_barcode' => 'required|string|unique:buku,kode_barcode',
+            'no_klasifikasi' => 'nullable|string|max:30',
             'isbn' => 'required|string|max:30',
             'penulis' => 'required|string|max:150',
             'penerbit' => 'required|string|max:100',
             'tahun_terbit' => 'required|numeric',
             'kategori' => 'required|string',
+            'jenis_koleksi' => 'nullable|string|max:50',
             'lokasi_rak' => 'required|string',
             'stok_total' => 'required|numeric|min:1',
             'cover_img' => 'nullable|string',
@@ -312,6 +402,54 @@ class PerpusController extends Controller
         }
 
         return redirect()->back()->with('success', 'Buku baru berhasil ditambahkan!');
+    }
+
+    /**
+     * Perbarui Data Buku
+     */
+    public function updateBuku(Request $request, $id)
+    {
+        $buku = Buku::findOrFail($id);
+
+        $validated = $request->validate([
+            'judul_buku' => 'required|string|max:255',
+            'kode_barcode' => 'required|string|unique:buku,kode_barcode,' . $buku->id_buku . ',id_buku',
+            'no_klasifikasi' => 'nullable|string|max:30',
+            'isbn' => 'required|string|max:30',
+            'penulis' => 'required|string|max:150',
+            'penerbit' => 'required|string|max:100',
+            'tahun_terbit' => 'required|numeric',
+            'kategori' => 'required|string',
+            'jenis_koleksi' => 'nullable|string|max:50',
+            'lokasi_rak' => 'required|string',
+            'stok_total' => 'required|numeric|min:1',
+            'stok_tersedia' => 'required|numeric|min:0|lte:stok_total',
+            'cover_img' => 'nullable|string',
+            'deskripsi' => 'nullable|string',
+            'sumber_dana' => 'nullable|string',
+            'tahun_anggaran_bos' => 'nullable|string',
+            'periode_bos' => 'nullable|string',
+        ]);
+
+        $buku->update($validated);
+
+        return redirect()->back()->with('success', 'Data buku berhasil diperbarui!');
+    }
+
+    /**
+     * Hapus Buku dari Katalog
+     */
+    public function destroyBuku($id)
+    {
+        $buku = Buku::findOrFail($id);
+
+        if ($buku->detailTransaksi()->exists() || BukuHilang::where('id_buku', $buku->id_buku)->exists()) {
+            return redirect()->back()->with('error', 'Buku tidak dapat dihapus karena masih memiliki riwayat transaksi atau kasus.');
+        }
+
+        $buku->delete();
+
+        return redirect()->back()->with('success', 'Buku berhasil dihapus dari katalog.');
     }
 
     /**
@@ -499,6 +637,62 @@ class PerpusController extends Controller
     }
 
     /**
+     * Update Status Penyelesaian Kasus Buku Hilang / Rusak
+     */
+    public function updateStatusKasus(Request $request, $id)
+    {
+        $kasus = BukuHilang::findOrFail($id);
+
+        $validated = $request->validate([
+            'status_penyelesaian' => 'required|in:Belum Lunas,Sudah Diganti,Selesai',
+        ]);
+
+        $kasus->update($validated);
+
+        return redirect()->back()->with('success', 'Status kasus berhasil diperbarui.');
+    }
+
+    /**
+     * Ekspor Laporan Sirkulasi (CSV)
+     */
+    public function exportLaporanSirkulasi(Request $request)
+    {
+        $status = $request->query('status');
+        $query = Transaksi::with(['anggota', 'detailTransaksi.buku'])->latest('tanggal_pinjam');
+
+        if (in_array($status, ['dipinjam', 'dikembalikan', 'terlambat'], true)) {
+            $query->where('status', $status);
+        }
+
+        $transaksiList = $query->get();
+        $filename = 'laporan-sirkulasi-' . date('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use ($transaksiList) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Kode Transaksi', 'NIS/NIP', 'Nama Peminjam', 'Kelas', 'Buku', 'Jumlah', 'Tanggal Pinjam', 'Jatuh Tempo', 'Status']);
+
+            foreach ($transaksiList as $trx) {
+                $bukuNames = $trx->detailTransaksi->map(fn ($d) => $d->buku->judul_buku ?? 'Buku')->implode('; ');
+                $totalBuku = $trx->detailTransaksi->sum('jumlah');
+                fputcsv($out, [
+                    $trx->kode_transaksi,
+                    $trx->nis_nip,
+                    $trx->anggota->nama_lengkap ?? 'Umum',
+                    $trx->anggota->kelas_jabatan ?? '-',
+                    $bukuNames ?: '-',
+                    $totalBuku,
+                    $trx->tanggal_pinjam,
+                    $trx->tanggal_jatuh_tempo,
+                    ucfirst($trx->status),
+                ]);
+            }
+
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
      * Proses Pengembalian Buku
      */
     public function kembalikanBuku($id)
@@ -542,5 +736,36 @@ class PerpusController extends Controller
         }
 
         return redirect()->back()->with('success', 'Pengaturan kebijakan perpustakaan sekolah berhasil diperbarui!');
+    }
+
+    /**
+     * Ubah Password Petugas yang Sedang Login
+     */
+    public function updatePasswordPetugas(Request $request)
+    {
+        $petugasId = session('user_id');
+        $petugas = $petugasId ? Petugas::find($petugasId) : null;
+        if (!$petugas) {
+            return redirect()->route('login')->withErrors(['login_error' => 'Silakan login sebagai petugas terlebih dahulu.']);
+        }
+
+        $request->validate([
+            'password_lama' => 'required|string',
+            'password_baru' => 'required|string|min:6|confirmed',
+        ], [
+            'password_lama.required' => 'Password lama wajib diisi.',
+            'password_baru.required' => 'Password baru wajib diisi.',
+            'password_baru.min' => 'Password baru minimal 6 karakter.',
+            'password_baru.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        if (!\Illuminate\Support\Facades\Hash::check($request->password_lama, $petugas->password)) {
+            return redirect()->back()->with('error', 'Password lama petugas tidak sesuai.');
+        }
+
+        $petugas->password = bcrypt($request->password_baru);
+        $petugas->save();
+
+        return redirect()->back()->with('success', 'Password petugas berhasil diperbarui.');
     }
 }
