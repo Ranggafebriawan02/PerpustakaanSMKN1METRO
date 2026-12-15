@@ -80,6 +80,30 @@
                 </div>
               </div>
 
+              <!-- Bagian 3: Tahun Anggaran BOS -->
+              <div class="flex items-center gap-2 font-bold text-sm text-slate-800 border-b border-slate-100 pt-3 pb-2">
+                <i data-lucide="calendar-range" class="w-4 h-4 text-sky-600"></i>
+                <span>3. Tahun Anggaran BOS Tersedia</span>
+              </div>
+
+              <div class="space-y-2">
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                  Tahun yang ditambahkan di sini akan muncul otomatis di dropdown <strong>Tahun Anggaran BOS</strong> saat petugas input buku, juga di filter katalog.
+                </p>
+                <div id="tahun-anggaran-chips" class="flex flex-wrap gap-2"></div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input type="number" id="tahun-anggaran-input" min="2000" max="2100" step="1" placeholder="Contoh: 2027" class="w-full sm:w-40 px-3 py-2 text-xs border border-slate-200 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-sky-500/20" />
+                  <button type="button" onclick="tambahTahunAnggaran()" class="min-h-[40px] px-4 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    <span>Tambah Tahun</span>
+                  </button>
+                </div>
+                <input type="hidden" name="tahun_anggaran_bos" id="tahun-anggaran-hidden" value="{{ json_encode($tahunAnggaranOptions) }}" />
+                @error('tahun_anggaran_bos')
+                  <p class="text-[11px] font-semibold text-rose-600">{{ $message }}</p>
+                @enderror
+              </div>
+
               <div class="pt-3 border-t border-slate-100 flex items-center justify-end">
                 <button type="submit" class="w-full sm:w-auto min-h-[44px] px-6 bg-sky-700 hover:bg-sky-800 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-colors">
                   <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
@@ -104,6 +128,10 @@
                 <div class="p-3 bg-sky-50 border border-sky-100 rounded-xl">
                   <span class="text-sky-700 text-[11px] block font-bold">Batas Maksimal Buku Siswa</span>
                   <span class="text-lg font-black text-sky-900">{{ $pengaturan->max_pinjam_buku ?? 3 }} buku</span>
+                </div>
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl">
+                  <span class="text-amber-800 text-[11px] block font-bold">Tahun Anggaran BOS Aktif</span>
+                  <span class="text-sm font-black text-amber-950">{{ implode(' • ', $tahunAnggaranOptions) }}</span>
                 </div>
                 <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl">
                   <span class="text-amber-800 text-[11px] block font-bold">Sanksi Edukatif Siswa</span>

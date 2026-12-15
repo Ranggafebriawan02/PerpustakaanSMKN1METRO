@@ -266,7 +266,7 @@
             <div class="relative flex items-center">
               <i data-lucide="search" class="w-4 h-4 absolute left-3.5 text-slate-400 pointer-events-none" aria-hidden="true"></i>
               <input type="text" id="buku-search-input" oninput="onPureBukuSearch()" onfocus="showBukuDropdown()" placeholder="Cari judul atau penulis buku..." autocomplete="off" class="w-full min-h-[46px] pl-10 pr-12 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-sky-700 transition-colors" />
-              <button type="button" onclick="toggleBukuDropdown()" aria-label="Pilih dari daftar buku" title="Pilih dari daftar buku" class="absolute right-1 min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:text-sky-700 rounded-lg transition-colors">
+              <button type="button" id="btn-toggle-buku" onclick="toggleBukuDropdown()" aria-label="Pilih dari daftar buku" title="Pilih dari daftar buku" class="absolute right-1 min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:text-sky-700 rounded-lg transition-colors">
                 <i data-lucide="chevron-down" id="arrow-icon" class="w-4 h-4" aria-hidden="true"></i>
               </button>
             </div>
@@ -340,6 +340,7 @@
 
   <!-- JAVASCRIPT AJAX SEARCH & SELECTOR BUKU -->
   <script>
+    const BOOK_SEARCH_URL = '{{ route('perpus.buku.search.ajax') }}';
     let pureSearchTimeout = null;
     let allBooksCache = [];
     let selectedBooksList = []; // Array koleksi buku yang dipinjam
@@ -388,6 +389,7 @@
     function filterSiswaDropdown(keyword) {
       const dropdown = document.getElementById('siswa-autocomplete-dropdown');
       if (!dropdown) return;
+
       const q = (keyword || '').toLowerCase().trim();
       const items = dropdown.querySelectorAll('.siswa-opt-item');
       let visibleCount = 0;
@@ -395,14 +397,298 @@
       items.forEach(item => {
         const nama = item.getAttribute('data-nama') || '';
         const kelas = item.getAttribute('data-kelas') || '';
-        if (!q || nama.includes(q) || kelas.includes(q)) {
-          item.style.display = 'flex';
-          visibleCount++;
-        } else {
-          item.style.display = 'none';
+        const cocok = !q || nama.includes(q) || kelas.includes(q);
+
+        item.style.display = cocok ? 'flex' : 'none';
+        if (cocok) visibleCount++;
+      });
+
+      dropdown.classList.toggle('hidden', visibleCount === 0);
+    }
+
+    function pilihSiswaDariDaftar(nama, kelas) {
+      const input = document.getElementById('input-nama-siswa');
+      const select = document.getElementById('select-kelas-siswa');
+      const badge = document.getElementById('badge-kelas-auto');
+      const dropdown = document.getElementById('siswa-autocomplete-dropdown');
+      const kelasDipilih = (kelas || '').trim();
+
+      if (input) input.value = nama || '';
+
+      if (select) {
+        const sudahAda = Array.from(select.options).some(option => option.value === kelasDipilih);
+        if (kelasDipilih && !sudahAda) {
+          select.add(new Option(kelasDipilih, kelasDipilih));
+        }
+        select.value = kelasDipilih;
+      }
+
+      if (badge) badge.classList.toggle('hidden', !kelasDipilih);
+      if (dropdown) dropdown.classList.add('hidden');
+    }
+
+    // ---------- AJAX PENCARIAN & PEMILIHAN BUKU ----------
+    async function loadBuku(query = '', tampilkanDropdown = true) {
+      const spinner = document.getElementById('pure-search-spinner');
+      if (spinner) spinner.classList.remove('hidden');
+
+      try {
+        const url = BOOK_SEARCH_URL + '?q=' + encodeURIComponent(query || '');
+        const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        const result = await response.json();
+        const data = Array.isArray(result.data) ? result.data : [];
+
+        if (!(query || '').trim()) allBooksCache = data;
+        renderBukuDropdown(data);
+        if (tampilkanDropdown) showBukuDropdownUI();
+      } catch (error) {
+        console.error('Gagal memuat data buku:', error);
+        renderBukuDropdown([]);
+        if (tampilkanDropdown) showBukuDropdownUI();
+      } finally {
+        if (spinner) spinner.classList.add('hidden');
+      }
+    }
+
+    function fetchAllBooks() {
+      return loadBuku('', false);
+    }
+
+    function showBukuDropdownUI() {
+      const dropdown = document.getElementById('buku-dropdown-list');
+      const arrow = document.getElementById('arrow-icon');
+      if (!dropdown) return;
+      dropdown.classList.remove('hidden');
+      if (arrow) arrow.classList.add('rotate-180');
+    }
+
+    function hideBukuDropdownUI() {
+      const dropdown = document.getElementById('buku-dropdown-list');
+      const arrow = document.getElementById('arrow-icon');
+      if (!dropdown) return;
+      dropdown.classList.add('hidden');
+      if (arrow) arrow.classList.remove('rotate-180');
+    }
+
+    function showBukuDropdown() {
+      const input = document.getElementById('buku-search-input');
+      const q = ((input && input.value) || '').toLowerCase().trim();
+
+      if (!allBooksCache.length) {
+        loadBuku('', true);
+        return;
+      }
+
+      const data = q
+        ? allBooksCache.filter(buku => {
+            const teks = [
+              buku.judul_buku,
+              buku.penulis,
+              buku.isbn,
+              buku.kode_barcode,
+              buku.penerbit,
+              buku.lokasi_rak
+            ].filter(Boolean).join(' ').toLowerCase();
+            return teks.includes(q);
+          })
+        : allBooksCache;
+
+      renderBukuDropdown(data);
+      showBukuDropdownUI();
+    }
+
+    function toggleBukuDropdown() {
+      const dropdown = document.getElementById('buku-dropdown-list');
+      if (!dropdown) return;
+      if (dropdown.classList.contains('hidden')) showBukuDropdown();
+      else hideBukuDropdownUI();
+    }
+
+    function onPureBukuSearch() {
+      clearTimeout(pureSearchTimeout);
+      const input = document.getElementById('buku-search-input');
+      const q = ((input && input.value) || '').trim();
+
+      if (!q) {
+        renderBukuDropdown(allBooksCache);
+        showBukuDropdownUI();
+        return;
+      }
+
+      pureSearchTimeout = setTimeout(() => loadBuku(q, true), 250);
+    }
+
+    function renderBukuDropdown(books) {
+      const dropdown = document.getElementById('buku-dropdown-list');
+      if (!dropdown) return;
+
+      dropdown.innerHTML = '';
+
+      if (!books || !books.length) {
+        const kosong = document.createElement('div');
+        kosong.className = 'p-4 text-center text-xs text-slate-500';
+        kosong.textContent = 'Buku tidak ditemukan.';
+        dropdown.appendChild(kosong);
+        return;
+      }
+
+      books.forEach(buku => {
+        const stok = Number(buku.stok_tersedia || 0);
+        const tombol = document.createElement('button');
+        tombol.type = 'button';
+        tombol.className = 'buku-opt-item w-full text-left px-4 py-2.5 hover:bg-sky-50 transition-colors flex items-start justify-between gap-3 disabled:opacity-50 disabled:cursor-not-allowed';
+        tombol.disabled = stok < 1;
+        tombol.onclick = function () { pilihBuku(buku); };
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0';
+
+        const judul = document.createElement('p');
+        judul.className = 'font-bold text-sm text-slate-900 truncate';
+        judul.textContent = buku.judul_buku || '-';
+
+        const meta = document.createElement('p');
+        meta.className = 'text-xs text-slate-500 truncate';
+        meta.textContent = [buku.penulis || '-', buku.lokasi_rak ? 'Rak ' + buku.lokasi_rak : ''].filter(Boolean).join(' • ');
+
+        info.appendChild(judul);
+        info.appendChild(meta);
+
+        const badgeStok = document.createElement('span');
+        badgeStok.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-md border whitespace-nowrap ' +
+          (stok > 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-rose-700 bg-rose-50 border-rose-200');
+        badgeStok.textContent = stok > 0 ? 'Stok ' + stok : 'Habis';
+
+        tombol.appendChild(info);
+        tombol.appendChild(badgeStok);
+        dropdown.appendChild(tombol);
+      });
+    }
+
+    function pilihBuku(buku) {
+      const id = String(buku.id_buku);
+      if (Number(buku.stok_tersedia || 0) < 1) return;
+
+      const sudahDipilih = selectedBooksList.some(item => String(item.id_buku) === id);
+      if (!sudahDipilih) {
+        selectedBooksList.push({
+          id_buku: id,
+          judul_buku: buku.judul_buku || '-',
+          penulis: buku.penulis || '',
+          kode_barcode: buku.kode_barcode || '',
+          lokasi_rak: buku.lokasi_rak || ''
+        });
+      }
+
+      const input = document.getElementById('buku-search-input');
+      if (input) input.value = '';
+      hideBukuDropdownUI();
+      updateSelectedBooksUI();
+    }
+
+    function hapusBukuDipilih(id) {
+      selectedBooksList = selectedBooksList.filter(item => String(item.id_buku) !== String(id));
+      updateSelectedBooksUI();
+    }
+
+    function updateSelectedBooksUI() {
+      const container = document.getElementById('selected-books-container');
+      const hiddenInputs = document.getElementById('hidden-buku-inputs');
+      const badge = document.getElementById('selected-count-badge');
+      const emptyNotice = document.getElementById('empty-buku-notice');
+
+      if (container) {
+        container.innerHTML = '';
+        selectedBooksList.forEach(buku => {
+          const baris = document.createElement('div');
+          baris.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl border border-sky-200 bg-sky-50';
+
+          const teks = document.createElement('div');
+          teks.className = 'min-w-0';
+
+          const judul = document.createElement('p');
+          judul.className = 'text-xs font-bold text-slate-900 truncate';
+          judul.textContent = buku.judul_buku;
+
+          const meta = document.createElement('p');
+          meta.className = 'text-[11px] text-slate-500 truncate';
+          meta.textContent = [
+            buku.penulis,
+            buku.kode_barcode ? 'Barcode ' + buku.kode_barcode : '',
+            buku.lokasi_rak ? 'Rak ' + buku.lokasi_rak : ''
+          ].filter(Boolean).join(' • ');
+
+          teks.appendChild(judul);
+          teks.appendChild(meta);
+
+          const tombolHapus = document.createElement('button');
+          tombolHapus.type = 'button';
+          tombolHapus.className = 'min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-rose-600 hover:bg-rose-100 flex-shrink-0';
+          tombolHapus.setAttribute('aria-label', 'Hapus ' + buku.judul_buku);
+          tombolHapus.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i>';
+          tombolHapus.onclick = function () { hapusBukuDipilih(buku.id_buku); };
+
+          baris.appendChild(teks);
+          baris.appendChild(tombolHapus);
+          container.appendChild(baris);
+        });
+      }
+
+      if (hiddenInputs) {
+        hiddenInputs.innerHTML = '';
+        selectedBooksList.forEach(buku => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'id_buku[]';
+          input.value = buku.id_buku;
+          hiddenInputs.appendChild(input);
+        });
+      }
+
+      const jumlah = selectedBooksList.length;
+      if (badge) badge.textContent = jumlah ? jumlah + ' buku dipilih' : 'Bisa lebih dari 1 buku';
+      if (emptyNotice) emptyNotice.classList.toggle('hidden', jumlah > 0);
+
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    const formPinjam = document.getElementById('form-pure-pinjam');
+    if (formPinjam) {
+      formPinjam.addEventListener('submit', function (event) {
+        if (selectedBooksList.length === 0) {
+          event.preventDefault();
+          alert('Silakan pilih minimal 1 buku yang ingin dipinjam!');
+          const input = document.getElementById('buku-search-input');
+          if (input) input.focus();
         }
       });
     }
+
+    document.addEventListener('click', function (event) {
+      const siswaDropdown = document.getElementById('siswa-autocomplete-dropdown');
+      const siswaInput = document.getElementById('input-nama-siswa');
+      if (siswaDropdown && siswaInput && !siswaDropdown.contains(event.target) && event.target !== siswaInput) {
+        siswaDropdown.classList.add('hidden');
+      }
+
+      const bukuDropdown = document.getElementById('buku-dropdown-list');
+      const bukuInput = document.getElementById('buku-search-input');
+      const bukuToggle = document.getElementById('btn-toggle-buku');
+      const klikToggle = bukuToggle && bukuToggle.contains(event.target);
+      if (bukuDropdown && bukuInput && !klikToggle && !bukuDropdown.contains(event.target) && event.target !== bukuInput) {
+        hideBukuDropdownUI();
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+
+      const siswaDropdown = document.getElementById('siswa-autocomplete-dropdown');
+      if (siswaDropdown) siswaDropdown.classList.add('hidden');
+      hideBukuDropdownUI();
+    });
   </script>
 </body>
 </html>

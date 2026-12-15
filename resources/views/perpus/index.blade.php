@@ -59,6 +59,11 @@
 </head>
 <body class="text-slate-800 bg-slate-50 flex h-[100dvh] overflow-hidden">
 
+  @php
+    $tahunAnggaranOptions = (isset($pengaturan->tahun_anggaran_bos) && !empty($pengaturan->tahun_anggaran_bos))
+      ? collect($pengaturan->tahun_anggaran_bos)->map(fn($tahun) => (string) $tahun)->sortDesc()->values()->all()
+      : ['2026', '2025', '2024'];
+  @endphp
 
   @include('perpus.partials.sidebar')
 

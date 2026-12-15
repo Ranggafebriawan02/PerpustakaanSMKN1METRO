@@ -40,7 +40,17 @@ class AuthController extends Controller
 
             $petugas = Petugas::where('username', $request->username)->first();
 
-            if (!$petugas || !Hash::check($request->password, $petugas->password)) {
+            // Cek password: terlebih dahulu hash bcrypt, lalu plain text
+            if (!$petugas) {
+                return redirect()->back()
+                    ->withInput($request->only('username', 'login_type'))
+                    ->withErrors(['login_error' => 'Username petugas tidak ditemukan!']);
+            }
+
+            $passwordValid = Hash::check($request->password, $petugas->password)
+                || $request->password === $petugas->password;
+
+            if (!$passwordValid) {
                 return redirect()->back()
                     ->withInput($request->only('username', 'login_type'))
                     ->withErrors(['login_error' => 'Username atau Password Petugas salah!']);
@@ -78,13 +88,14 @@ class AuthController extends Controller
                 ->orWhere('nis_nip', $input)
                 ->first();
 
-            // Password siswa: bisa berupa password seragam '1234567', bcrypt, atau NIS/NISN siswa
+            // Password siswa: bisa berupa password seragam '1234567', bcrypt, atau NISN / NISN
             $passwordValid = false;
             if ($anggota) {
+                // Cek: terlebih dahulu plain text '1234567' atau NISN, lalu hash bcrypt
                 if (
                     $request->password === '1234567' || 
-                    Hash::check($request->password, $anggota->password) || 
-                    $request->password === $anggota->nis_nip
+                    $request->password === $anggota->nis_nip ||
+                    Hash::check($request->password, $anggota->password)
                 ) {
                     $passwordValid = true;
                 }

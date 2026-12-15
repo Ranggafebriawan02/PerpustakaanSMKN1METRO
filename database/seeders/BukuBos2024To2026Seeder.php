@@ -172,10 +172,11 @@ class BukuBos2024To2026Seeder extends Seeder
         }, $rows);
 
         foreach (array_chunk($payload, 50) as $chunk) {
+            // stok_tersedia sengaja tidak ikut di-update agar stok hasil transaksi tidak berubah.
             DB::table('buku')->upsert(
                 $chunk,
                 ['kode_barcode'],
-                ['isbn', 'judul_buku', 'penulis', 'penerbit', 'tahun_terbit', 'kategori', 'lokasi_rak', 'stok_total', 'stok_tersedia', 'deskripsi', 'sumber_dana', 'tahun_anggaran_bos', 'periode_bos', 'updated_at']
+                ['isbn', 'judul_buku', 'penulis', 'penerbit', 'tahun_terbit', 'kategori', 'lokasi_rak', 'stok_total', 'deskripsi', 'sumber_dana', 'tahun_anggaran_bos', 'periode_bos', 'updated_at']
             );
         }
     }

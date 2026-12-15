@@ -27,12 +27,14 @@
             <i data-lucide="chevron-down" id="sidebar-katalog-chevron" class="w-4 h-4 transition-transform" aria-hidden="true"></i>
           </button>
           <div id="sidebar-katalog-submenu" class="hidden ml-5 pl-3 border-l border-slate-200 space-y-0.5">
-            @foreach([
-              ['', 'Semua Koleksi', $bukuList->count()],
-              ['2024', 'BOS 2024', $bukuList->where('tahun_anggaran_bos', '2024')->count()],
-              ['2025', 'BOS 2025', $bukuList->where('tahun_anggaran_bos', '2025')->count()],
-              ['2026', 'BOS 2026', $bukuList->where('tahun_anggaran_bos', '2026')->count()],
-            ] as [$thnVal, $thnLabel, $jml])
+            @foreach(array_merge(
+              [['', 'Semua Koleksi', $bukuList->count()]],
+              collect($tahunAnggaranOptions)->map(fn($tahun) => [
+                $tahun,
+                'BOS ' . $tahun,
+                $bukuList->where('tahun_anggaran_bos', $tahun)->count()
+              ])->all()
+            ) as [$thnVal, $thnLabel, $jml])
               <button type="button" data-sidebar-bos="{{ $thnVal }}" onclick="pilihTahunBosDariSidebar('{{ $thnVal }}')"
                 class="sidebar-bos-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-colors">
                 <span>{{ $thnLabel }}</span>
@@ -65,7 +67,7 @@
         <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 mb-2">Absensi Kunjungan</p>
         <div class="space-y-1">
           <button onclick="navigateTab('kunjungan')" id="nav-btn-kunjungan" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-            <i data-lucide="users" class="w-[18px] h-[18px]"></i>
+            <i data-lucide="user-check" class="w-[18px] h-[18px]"></i>
             <span>Data Kunjungan</span>
           </button>
         </div>

@@ -9,20 +9,23 @@ class DatabaseSeeder extends Seeder
 {
     /**
      * Seed the application's database.
+     *
+     * Aman dijalankan berulang: data yang sudah ada tidak ditimpa.
      */
     public function run(): void
     {
         // 1. Pengaturan
-        DB::table('pengaturan')->insert([
+        DB::table('pengaturan')->insertOrIgnore([
             'id_pengaturan' => 1,
             'lama_pinjam_hari' => 7,
             'denda_per_hari' => 500.00,
+            'tahun_anggaran_bos' => json_encode(['2024', '2025', '2026']),
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
         // 2. Petugas
-        DB::table('petugas')->insert([
+        DB::table('petugas')->insertOrIgnore([
             ['id_petugas' => 1, 'nama_petugas' => 'Admin Perpustakaan', 'username' => 'adminperpus', 'password' => bcrypt('admin123'), 'role' => 'admin', 'status_aktif' => 'Aktif', 'created_at' => now()],
             ['id_petugas' => 2, 'nama_petugas' => 'Petugas Circulation', 'username' => 'petugasperpus', 'password' => bcrypt('petugas123'), 'role' => 'petugas', 'status_aktif' => 'Aktif', 'created_at' => now()],
             ['id_petugas' => 3, 'nama_petugas' => 'Petugas Koleksi', 'username' => 'petugaskoleksi', 'password' => bcrypt('petugas123'), 'role' => 'petugas', 'status_aktif' => 'Aktif', 'created_at' => now()],
@@ -31,7 +34,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 3. Anggota Siswa (Disesuaikan Jurusan Resmi SMKN 1 Metro)
-        DB::table('anggota')->insert([
+        DB::table('anggota')->insertOrIgnore([
             ['nis_nip' => '1234567890', 'nama_lengkap' => 'Budi Santoso', 'password' => bcrypt('siswa123'), 'role' => 'siswa', 'kelas_jabatan' => 'XII AKL 1 (Akuntansi)', 'nomor_kontak' => '0812-3456-7890', 'status_aktif' => 'aktif', 'created_at' => now()],
             ['nis_nip' => '2201012345', 'nama_lengkap' => 'Andi Pratama', 'password' => bcrypt('siswa123'), 'role' => 'siswa', 'kelas_jabatan' => 'XI BDP 2 (Bisnis Pemasaran)', 'nomor_kontak' => '0813-7788-9900', 'status_aktif' => 'aktif', 'created_at' => now()],
             ['nis_nip' => '2201012346', 'nama_lengkap' => 'Dewi Sartika', 'password' => bcrypt('siswa123'), 'role' => 'siswa', 'kelas_jabatan' => 'XI OTKP 1 (Perkantoran)', 'nomor_kontak' => '0813-1122-3344', 'status_aktif' => 'aktif', 'created_at' => now()],
@@ -42,7 +45,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 4. Buku (Disesuaikan Jurusan SMKN 1 Metro + Novel Populer + Data Pengadaan Dana BOS)
-        DB::table('buku')->insert([
+        DB::table('buku')->insertOrIgnore([
             // 1. Akuntansi dan Keuangan Lembaga (AKL)
             [
                 'id_buku' => 1,
@@ -244,14 +247,14 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 5. Transaksi Sirkulasi
-        DB::table('transaksi')->insert([
+        DB::table('transaksi')->insertOrIgnore([
             ['id_transaksi' => 1, 'kode_transaksi' => 'TRX-2025-05-21-0012', 'nis_nip' => '1234567890', 'id_petugas' => 5, 'tanggal_pinjam' => '2025-05-21', 'tanggal_jatuh_tempo' => '2025-06-04', 'tanggal_kembali' => null, 'status' => 'dipinjam', 'created_at' => now()],
             ['id_transaksi' => 2, 'kode_transaksi' => 'TRX-2025-05-14-0008', 'nis_nip' => '2201012345', 'id_petugas' => 2, 'tanggal_pinjam' => '2025-05-14', 'tanggal_jatuh_tempo' => '2025-05-21', 'tanggal_kembali' => '2025-05-21', 'status' => 'dikembalikan', 'created_at' => now()],
             ['id_transaksi' => 3, 'kode_transaksi' => 'TRX-2025-05-01-0003', 'nis_nip' => '2201012347', 'id_petugas' => 2, 'tanggal_pinjam' => '2025-05-01', 'tanggal_jatuh_tempo' => '2025-05-08', 'tanggal_kembali' => null, 'status' => 'terlambat', 'created_at' => now()],
         ]);
 
         // 6. Detail Transaksi
-        DB::table('detail_transaksi')->insert([
+        DB::table('detail_transaksi')->insertOrIgnore([
             ['id_detail' => 1, 'id_transaksi' => 1, 'id_buku' => 1, 'jumlah' => 1, 'created_at' => now()],
             ['id_detail' => 2, 'id_transaksi' => 1, 'id_buku' => 7, 'jumlah' => 1, 'created_at' => now()],
             ['id_detail' => 3, 'id_transaksi' => 2, 'id_buku' => 2, 'jumlah' => 1, 'created_at' => now()],
@@ -259,9 +262,13 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 7. Buku Hilang
-        DB::table('buku_hilang')->insert([
+        DB::table('buku_hilang')->insertOrIgnore([
             ['id_hilang' => 1, 'id_transaksi' => 1, 'id_buku' => 7, 'tanggal_laporan' => '2025-05-25', 'jenis_kasus' => 'Hilang', 'biaya_ganti' => 85000.00, 'status_penyelesaian' => 'Belum Lunas', 'catatan' => 'Tertinggal saat membaca di gazebo sekolah.', 'created_at' => now()],
             ['id_hilang' => 2, 'id_transaksi' => 3, 'id_buku' => 4, 'tanggal_laporan' => '2025-05-20', 'jenis_kasus' => 'Rusak Berat', 'biaya_ganti' => 95000.00, 'status_penyelesaian' => 'Sudah Diganti', 'catatan' => 'Cover sobek dan halaman basah tersiram air.', 'created_at' => now()],
         ]);
+
+        // 8. Data pengadaan buku BOS 2024–2026 (130 judul)
+        //    Selalu ikut terpasang, baik lewat db:seed maupun migrate:fresh --seed.
+        $this->call(BukuBos2024To2026Seeder::class);
     }
 }

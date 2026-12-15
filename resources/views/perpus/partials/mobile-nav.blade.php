@@ -36,6 +36,10 @@
           <i data-lucide="id-card" class="w-5 h-5" aria-hidden="true"></i>
           <span>Profil &amp; Kartu Petugas</span>
         </button>
+        <button type="button" onclick="navigateTab('kunjungan'); closeMobileMoreMenu();" id="mob-btn-kunjungan" class="w-full min-h-[48px] flex items-center gap-3 px-4 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700">
+          <i data-lucide="user-check" class="w-5 h-5" aria-hidden="true"></i>
+          <span>Data Kunjungan</span>
+        </button>
         <button type="button" onclick="navigateTab('pengaturan'); closeMobileMoreMenu();" id="mob-btn-pengaturan" class="w-full min-h-[48px] flex items-center gap-3 px-4 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700">
           <i data-lucide="sliders-horizontal" class="w-5 h-5" aria-hidden="true"></i>
           <span>Pengaturan Sistem</span>

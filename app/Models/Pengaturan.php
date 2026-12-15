@@ -16,6 +16,11 @@ class Pengaturan extends Model
         'kepala_perpustakaan',
         'nip_kepala',
         'jam_layanan',
-        'denda_per_hari'
+        'denda_per_hari',
+        'tahun_anggaran_bos'
+    ];
+
+    protected $casts = [
+        'tahun_anggaran_bos' => 'array',
     ];
 }

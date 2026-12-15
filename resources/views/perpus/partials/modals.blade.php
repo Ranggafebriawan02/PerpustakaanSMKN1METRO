@@ -226,11 +226,11 @@
             <div>
               <label class="block font-bold text-[11px] text-amber-800 mb-1">Tahun Anggaran BOS</label>
               <select name="tahun_anggaran_bos" class="w-full px-2.5 py-1.5 border border-amber-200 rounded-lg bg-white text-[11px] font-medium">
-                <option value="2025">T.A 2025</option>
-                <option value="2024" selected>T.A 2024</option>
-                <option value="2023">T.A 2023</option>
-                <option value="2022">T.A 2022</option>
+                @foreach($tahunAnggaranOptions as $tahunAnggaran)
+                  <option value="{{ $tahunAnggaran }}" {{ $loop->first ? 'selected' : '' }}>T.A {{ $tahunAnggaran }}</option>
+                @endforeach
               </select>
+              <p class="text-[10px] text-amber-700 mt-1">Diatur di menu Pengaturan Sistem.</p>
             </div>
             <div>
               <label class="block font-bold text-[11px] text-amber-800 mb-1">Periode / Tahap Salur</label>

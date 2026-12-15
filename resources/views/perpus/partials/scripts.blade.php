@@ -1,12 +1,115 @@
   <script>
     let ajaxSearchTimeout = null;
+    let tahunAnggaranList = [];
+    const TAHUN_ANGGARAN_URL = '{{ route('perpus.tahun-anggaran.json') }}';
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       initBarcode();
+      initTahunAnggaran();
       updateSidebarClock();
       setInterval(updateSidebarClock, 1000);
     });
+
+    // Kelola Tahun Anggaran BOS dari tab Pengaturan
+    function initTahunAnggaran() {
+      const hidden = document.getElementById('tahun-anggaran-hidden');
+      if (!hidden) return;
+
+      try {
+        const parsed = JSON.parse(hidden.value || '[]');
+        tahunAnggaranList = Array.isArray(parsed) ? parsed.map(String) : [];
+      } catch (error) {
+        tahunAnggaranList = [];
+      }
+      renderTahunAnggaranChips();
+    }
+
+    function renderTahunAnggaranChips() {
+      const container = document.getElementById('tahun-anggaran-chips');
+      const hidden = document.getElementById('tahun-anggaran-hidden');
+      if (!container || !hidden) return;
+
+      container.innerHTML = '';
+      tahunAnggaranList = [...new Set(tahunAnggaranList)].sort().reverse();
+
+      tahunAnggaranList.forEach(tahun => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-extrabold text-amber-900';
+
+        const hapus = document.createElement('button');
+        hapus.type = 'button';
+        hapus.className = 'min-w-[20px] min-h-[20px] flex items-center justify-center rounded text-amber-700 hover:bg-amber-200 transition-colors';
+        hapus.setAttribute('aria-label', 'Hapus tahun ' + tahun);
+        hapus.innerHTML = '<i data-lucide="x" class="w-3 h-3" aria-hidden="true"></i>';
+        hapus.onclick = function () { hapusTahunAnggaran(tahun); };
+
+        chip.appendChild(document.createTextNode('T.A ' + tahun));
+        chip.appendChild(hapus);
+        container.appendChild(chip);
+      });
+
+      hidden.value = JSON.stringify(tahunAnggaranList);
+      applyTahunAnggaranToDropdown(tahunAnggaranList);
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    // Jaga dropdown input buku tetap sinkron dengan tahun di Pengaturan
+    function applyTahunAnggaranToDropdown(list) {
+      const select = document.querySelector('select[name="tahun_anggaran_bos"]');
+      if (!select || !Array.isArray(list) || list.length === 0) return;
+
+      const years = [...new Set(list.map(String))].sort().reverse();
+      const selectedSebelumnya = select.value;
+
+      select.innerHTML = years
+        .map(tahun => `<option value="${tahun}" ${tahun === selectedSebelumnya ? 'selected' : ''}>T.A ${tahun}</option>`)
+        .join('');
+
+      if (!years.includes(selectedSebelumnya)) select.selectedIndex = 0;
+    }
+
+    function refreshTahunAnggaranDropdown() {
+      fetch(TAHUN_ANGGARAN_URL, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+        .then(response => response.ok ? response.json() : Promise.reject())
+        .then(data => {
+          if (Array.isArray(data) && data.length > 0) {
+            tahunAnggaranList = data.map(String);
+            applyTahunAnggaranToDropdown(tahunAnggaranList);
+          }
+        })
+        .catch(() => {
+          // Biarkan dropdown memakai nilai dari halaman jika request gagal.
+        });
+    }
+
+    function tambahTahunAnggaran() {
+      const input = document.getElementById('tahun-anggaran-input');
+      const tahun = String((input && input.value) || '').trim();
+
+      if (!/^\d{4}$/.test(tahun) || Number(tahun) < 2000 || Number(tahun) > 2100) {
+        alert('Tahun harus 4 digit, misalnya 2027.');
+        if (input) input.focus();
+        return;
+      }
+
+      if (tahunAnggaranList.includes(tahun)) {
+        alert('Tahun ' + tahun + ' sudah ada dalam daftar.');
+        if (input) input.value = '';
+        return;
+      }
+
+      tahunAnggaranList.push(tahun);
+      if (input) input.value = '';
+      renderTahunAnggaranChips();
+    }
+
+    function hapusTahunAnggaran(tahun) {
+      tahunAnggaranList = tahunAnggaranList.filter(item => item !== tahun);
+      renderTahunAnggaranChips();
+    }
 
     function updateSidebarClock() {
       const now = new Date();
@@ -310,12 +413,13 @@
         'anggota-dashboard': 'Dashboard Anggota',
         'sirkulasi': 'Transaksi & Riwayat Peminjaman',
         'buku-hilang': 'Buku Hilang / Rusak',
+        'kunjungan': 'Data Kunjungan',
         'petugas': 'Kelola Siswa & Petugas',
         'pengaturan': 'Pengaturan Sistem'
       };
       document.getElementById('breadcrumb-current').innerText = mapTitle[tabId] || 'Sistem Perpustakaan';
 
-      const keys = ['katalog', 'anggota-dashboard', 'sirkulasi', 'buku-hilang', 'petugas', 'pengaturan'];
+      const keys = ['katalog', 'anggota-dashboard', 'sirkulasi', 'buku-hilang', 'kunjungan', 'petugas', 'pengaturan'];
       keys.forEach(k => {
         const dBtn = document.getElementById(`nav-btn-${k}`);
         if (dBtn) {
@@ -327,7 +431,7 @@
         }
         const mBtn = document.getElementById(`mob-btn-${k}`);
         if (mBtn) {
-          const isMoreItem = ['petugas', 'anggota-dashboard', 'pengaturan'].includes(k);
+          const isMoreItem = ['petugas', 'anggota-dashboard', 'kunjungan', 'pengaturan'].includes(k);
           if (isMoreItem) {
             mBtn.className = k === tabId
               ? 'w-full min-h-[48px] flex items-center gap-3 px-4 rounded-xl text-sm font-bold bg-sky-50 text-sky-700'
@@ -342,7 +446,7 @@
 
       const moreBtn = document.getElementById('mob-btn-lainnya');
       if (moreBtn) {
-        const isMoreActive = ['petugas', 'anggota-dashboard', 'pengaturan'].includes(tabId);
+        const isMoreActive = ['petugas', 'anggota-dashboard', 'kunjungan', 'pengaturan'].includes(tabId);
         moreBtn.className = isMoreActive
           ? 'flex flex-col items-center justify-center text-sky-700 bg-sky-50 rounded-xl gap-0.5 py-1.5 min-h-[48px] font-bold text-xs'
           : 'flex flex-col items-center justify-center text-slate-600 hover:text-sky-700 rounded-xl gap-0.5 py-1.5 min-h-[48px] font-semibold text-xs';
@@ -436,7 +540,10 @@
     function closeModalEditBuku() { document.getElementById('modal-edit-buku').classList.add('hidden'); }
 
     function closeModalDetailBuku() { document.getElementById('modal-detail-buku').classList.add('hidden'); }
-    function openModalTambahBuku() { document.getElementById('modal-tambah-buku').classList.remove('hidden'); }
+    function openModalTambahBuku() {
+      refreshTahunAnggaranDropdown();
+      document.getElementById('modal-tambah-buku').classList.remove('hidden');
+    }
     function closeModalTambahBuku() { document.getElementById('modal-tambah-buku').classList.add('hidden'); }
     function openModalTambahPetugas() { document.getElementById('modal-tambah-petugas').classList.remove('hidden'); }
     function closeModalTambahPetugas() { document.getElementById('modal-tambah-petugas').classList.add('hidden'); }

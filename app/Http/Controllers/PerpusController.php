@@ -842,7 +842,25 @@ class PerpusController extends Controller
             'kepala_perpustakaan' => 'required|string|max:100',
             'nip_kepala' => 'required|string|max:50',
             'jam_layanan' => 'required|string|max:100',
+            'tahun_anggaran_bos' => 'nullable|string|max:1000',
         ]);
+
+        $decoded = json_decode($validated['tahun_anggaran_bos'] ?? '', true);
+        $tahunAnggaran = collect(is_array($decoded) ? $decoded : [])
+            ->map(fn($tahun) => preg_replace('/\D/', '', (string) $tahun))
+            ->filter(fn($tahun) => strlen($tahun) === 4 && (int) $tahun >= 2000 && (int) $tahun <= 2100)
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
+        if (empty($tahunAnggaran)) {
+            return redirect()->back()
+                ->withErrors(['tahun_anggaran_bos' => 'Minimal satu Tahun Anggaran BOS harus disimpan.'])
+                ->withInput();
+        }
+
+        $validated['tahun_anggaran_bos'] = $tahunAnggaran;
 
         $setting = Pengaturan::first();
         if ($setting) {
@@ -852,6 +870,27 @@ class PerpusController extends Controller
         }
 
         return redirect()->back()->with('success', 'Pengaturan kebijakan perpustakaan sekolah berhasil diperbarui!');
+    }
+
+    /**
+     * Ambil daftar Tahun Anggaran BOS terbaru untuk dropdown input buku.
+     */
+    public function tahunAnggaranJson()
+    {
+        $setting = Pengaturan::first();
+        $sumber = ($setting && is_array($setting->tahun_anggaran_bos) && count($setting->tahun_anggaran_bos) > 0)
+            ? $setting->tahun_anggaran_bos
+            : ['2024', '2025', '2026'];
+
+        $tahun = collect($sumber)
+            ->map(fn($item) => (string) $item)
+            ->filter(fn($item) => preg_match('/^\d{4}$/', $item) === 1)
+            ->unique()
+            ->sortDesc()
+            ->values()
+            ->all();
+
+        return response()->json($tahun);
     }
 
     /**

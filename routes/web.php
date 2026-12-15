@@ -55,5 +55,6 @@ Route::prefix('perpus')->name('perpus.')->group(function () {
     Route::post('/kasus', [PerpusController::class, 'storeKasus'])->name('kasus.store');
     Route::patch('/kasus/{id}/status', [PerpusController::class, 'updateStatusKasus'])->name('kasus.status');
     Route::post('/pengaturan', [PerpusController::class, 'updatePengaturan'])->name('pengaturan.update');
+    Route::get('/tahun-anggaran-json', [PerpusController::class, 'tahunAnggaranJson'])->name('tahun-anggaran.json');
     Route::post('/password', [PerpusController::class, 'updatePasswordPetugas'])->name('password.update');
 });
