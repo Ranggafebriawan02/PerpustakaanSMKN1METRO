@@ -15,6 +15,10 @@ Route::get('/profil', [PerpusController::class, 'showProfil'])->name('profil.per
 Route::get('/pengunjung', [PerpusController::class, 'showPengunjung'])->name('pengunjung.index');
 Route::post('/pengunjung', [PerpusController::class, 'storePengunjung'])->name('pengunjung.store');
 
+ // Data Kunjungan untuk halaman petugas
+ Route::get('/perpus/data-kunjungan', [PerpusController::class, 'dataKunjungan'])->name('perpus.data-kunjungan');
+ Route::get('/perpus/laporan-kunjungan', [PerpusController::class, 'laporanKunjungan'])->name('perpus.laporan-kunjungan');
+
 // Dashboard Petugas Perpustakaan
 Route::get('/dashboard', [PerpusController::class, 'index'])->name('perpus.index');
 

@@ -61,6 +61,122 @@ class PerpusController extends Controller
 
         return redirect()->route('pengunjung.index')->with('success', 'Absen pengunjung berhasil dicatat.');
     }
+
+    /**
+     * Ambil data kunjungan untuk halaman petugas (dengan filter periode)
+     */
+    public function dataKunjungan(Request $request)
+    {
+        $periode = $request->query('periode', 'hari');
+        $tampil = $request->query('tampil', '50');
+        $urutan = $request->query('urutan', 'baru_ke_lama');
+
+        $query = Kunjungan::query();
+
+        // Apply filter berdasarkan periode
+        switch ($periode) {
+            case 'hari':
+                $query->whereDate('created_at', today());
+                break;
+            case 'minggu':
+                $query->whereBetween('created_at', [
+                    today()->startOfWeek(),
+                    today()->endOfWeek()
+                ]);
+                break;
+            case 'bulan':
+                $query->whereMonth('created_at', now()->month)
+                      ->whereYear('created_at', now()->year);
+                break;
+            case '3bulan':
+                $query->whereBetween('created_at', [
+                    now()->subMonths(3)->startOfDay(),
+                    now()->endOfDay()
+                ]);
+                break;
+            default:
+                // Semua waktu
+                break;
+        }
+
+        // Apply urutan
+        if ($urutan === 'lama_ke_baru') {
+            $query->latest('created_at');
+        } else {
+            $query->oldest('created_at');
+        }
+
+        $total = $query->count();
+        $kunjungan = $query->latest('created_at')
+            ->take((int) $tampil)
+            ->get(['id_kunjungan', 'nis_nip', 'nama_pengunjung', 'kelas_jabatan', 'keperluan', 'created_at']);
+
+        return response()->json([
+            'status' => 'success',
+            'kunjungan' => $kunjungan,
+            'total' => $total
+        ]);
+    }
+
+    /**
+     * Ekspor laporan kunjungan (CSV)
+     */
+    public function laporanKunjungan(Request $request)
+    {
+        $periode = $request->query('periode', 'semua');
+
+        $query = Kunjungan::query();
+
+        // Apply filter berdasarkan periode
+        switch ($periode) {
+            case 'hari':
+                $query->whereDate('created_at', today());
+                break;
+            case 'minggu':
+                $query->whereBetween('created_at', [
+                    today()->startOfWeek(),
+                    today()->endOfWeek()
+                ]);
+                break;
+            case 'bulan':
+                $query->whereMonth('created_at', now()->month)
+                      ->whereYear('created_at', now()->year);
+                break;
+            case '3bulan':
+                $query->whereBetween('created_at', [
+                    now()->subMonths(3)->startOfDay(),
+                    now()->endOfDay()
+                ]);
+                break;
+            default:
+                // Semua waktu
+                break;
+        }
+
+        $kunjungan = $query->latest('created_at')->get(['id_kunjungan', 'nis_nip', 'nama_pengunjung', 'kelas_jabatan', 'keperluan', 'created_at']);
+
+        $filename = 'laporan-kunjungan-' . date('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use ($kunjungan) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['ID', 'NIS/NIP', 'Nama Pengunjung', 'Kelas/Jabatan', 'Keperluan', 'Tanggal Kunjungan']);
+
+            foreach ($kunjungan as $k) {
+                $tanggal = $k->created_at ? $k->created_at->format('Y-m-d') : '-';
+                fputcsv($out, [
+                    $k->id_kunjungan,
+                    $k->nis_nip ?: '-',
+                    $k->nama_pengunjung ?: '-',
+                    $k->kelas_jabatan ?: '-',
+                    $k->keperluan ?: '-',
+                    $tanggal,
+                ]);
+            }
+
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
     /**
      * Tampilkan Halaman Pure Peminjaman (Jam Pelajaran)
      */

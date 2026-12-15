@@ -76,6 +76,7 @@
       @include('perpus.tabs.sirkulasi')
       @include('perpus.tabs.buku-hilang')
       @include('perpus.tabs.pengaturan')
+      @include('perpus.tabs.kunjungan')
 
     </main>
 
